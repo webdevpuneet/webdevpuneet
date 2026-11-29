@@ -1,7 +1,7 @@
 const pocketArtilleryGame = {
   id: 'pocket-artillery-game',
   title: 'Pocket Artillery Tank Duel',
-  lastmod: '2026-11-19',
+  lastmod: '2026-11-29',
   category: 'games',
   previewCss: '.pa-overlay{display:none}', // thumbnail only: show the field with both tanks, not the start card
   html: `<div class="pa-wrap menu" id="pa-wrap">
@@ -76,12 +76,20 @@ const pocketArtilleryGame = {
   </div>
 
   <div class="pa-panel" id="pa-panel">
-    <label class="pa-ctl"><span>Angle <strong id="pa-angle-val">55</strong>&deg;</span>
-      <input id="pa-angle" type="range" min="0" max="180" value="55" aria-label="Angle">
-    </label>
-    <label class="pa-ctl"><span>Power <strong id="pa-power-val">60</strong></span>
-      <input id="pa-power" type="range" min="10" max="100" value="60" aria-label="Power">
-    </label>
+    <div class="pa-ctl"><span>Angle <strong id="pa-angle-val">55</strong>&deg;</span>
+      <div class="pa-step-row">
+        <button type="button" class="pa-step" data-k="a" data-d="-1" aria-label="Angle down 1">&minus;</button>
+        <input id="pa-angle" type="range" min="0" max="180" value="55" aria-label="Angle">
+        <button type="button" class="pa-step" data-k="a" data-d="1" aria-label="Angle up 1">+</button>
+      </div>
+    </div>
+    <div class="pa-ctl"><span>Power <strong id="pa-power-val">60</strong></span>
+      <div class="pa-step-row">
+        <button type="button" class="pa-step" data-k="p" data-d="-1" aria-label="Power down 1">&minus;</button>
+        <input id="pa-power" type="range" min="10" max="100" value="60" aria-label="Power">
+        <button type="button" class="pa-step" data-k="p" data-d="1" aria-label="Power up 1">+</button>
+      </div>
+    </div>
     <div class="pa-move" role="group" aria-label="Move tank">
       <button type="button" id="pa-left" aria-label="Move left">&#9664;</button>
       <span>Move <strong id="pa-fuel">50</strong></span>
@@ -151,6 +159,11 @@ body { font-family: system-ui, sans-serif; background: #eef6fb; min-height: 100v
 .pa-ctl { flex: 1 1 140px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; color: #64748b; }
 .pa-ctl strong { color: #1e293b; font-size: 14px; }
 .pa-ctl input { width: 100%; accent-color: #e8553a; }
+.pa-step-row { display: flex; align-items: center; gap: 6px; }
+.pa-step-row input { flex: 1 1 auto; min-width: 0; }
+.pa-step { flex: 0 0 auto; width: 30px; height: 30px; border: 2px solid #d5e2ee; background: #fff; border-radius: 9px; font-size: 17px; font-weight: 800; line-height: 1; color: #334155; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pa-step:hover { border-color: #e8553a; color: #e8553a; }
+.pa-step:active { background: #fff3ef; border-color: #e8553a; }
 .pa-fire { padding: 11px 26px; font-size: 14px; font-weight: 800; border: none; border-radius: 10px; background: #e8553a; color: #fff; cursor: pointer; font-family: inherit; box-shadow: 0 3px 0 #b83f28; }
 .pa-fire:active { transform: translateY(2px); box-shadow: none; }
 .pa-move { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #64748b; }
@@ -192,6 +205,7 @@ body { font-family: system-ui, sans-serif; background: #eef6fb; min-height: 100v
   .pa-wrap.picking .pa-overlay { display: none; }
   .pa-panel { gap: 10px; }
   .pa-ctl input { height: 28px; }
+  .pa-step { width: 38px; height: 38px; }
   .pa-fire { flex: 1 1 auto; padding: 13px 20px; font-size: 16px; }
   .pa-move button { width: 44px; height: 44px; }
   .pa-weapons { grid-template-columns: repeat(5, 1fr); gap: 5px; }
@@ -1348,6 +1362,19 @@ canvas.addEventListener('pointermove', e => { if (drag) { drag = pointer(e); dra
 ['pointerup', 'pointercancel'].forEach(n => canvas.addEventListener(n, () => { drag = null; }));
 angleIn.addEventListener('input', () => setAim(Number(angleIn.value), null));
 powerIn.addEventListener('input', () => setAim(null, Number(powerIn.value)));
+/* + / - buttons: one tap = 1 step; hold to keep stepping. */
+document.querySelectorAll('.pa-step').forEach(b => {
+  let hold = 0, rep = 0;
+  const step = () => {
+    if (phase !== 'aim') return;
+    const d = Number(b.dataset.d);
+    if (b.dataset.k === 'a') setAim(cur().a + d, null); else setAim(null, cur().p + d);
+  };
+  const stop = () => { clearTimeout(hold); clearInterval(rep); };
+  b.addEventListener('pointerdown', e => { e.preventDefault(); step(); stop(); hold = setTimeout(() => { rep = setInterval(step, 70); }, 400); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(n => b.addEventListener(n, stop));
+  b.addEventListener('click', e => { if (e.detail === 0) step(); }); /* keyboard Enter / Space */
+});
 $('pa-fire').addEventListener('click', () => { if (phase === 'aim') { moveDir = 0; fire(sel); } });
 
 [['pa-left', -1], ['pa-right', 1]].forEach(a => {
@@ -1850,7 +1877,7 @@ On the field, a pointer drag measures the pull from the tank: the direction give
       type: 'steps',
       items: [
         { title: 'Start a match', text: 'Choose "vs CPU" (Easy, Normal or Hard) or "2 players", pick a terrain (Random, Meadow, Desert, Snow or Night), choose Random weapons or pick up to ten yourself (both tanks get the same ones), then press "Play" for a map or "Daily map" for the same map everyone gets today. You are the coral tank on the left.' },
-        { title: 'Set angle and power', text: 'Drag on the field away from your tank like a slingshot (the pull sets both), or use the sliders, or the arrow keys (Shift moves five at a time). A dotted line shows where the barrel points, and on Easy a dotted arc previews the first part of the flight while you drag and a faint ghost line shows where your previous shot went.' },
+        { title: 'Set angle and power', text: 'Drag on the field away from your tank like a slingshot (the pull sets both), or use the sliders and their − / + buttons (1 per tap, hold to repeat), or the arrow keys (Shift moves five at a time). A dotted line shows where the barrel points, and on Easy a dotted arc previews the first part of the flight while you drag and a faint ghost line shows where your previous shot went.' },
         { title: 'Move your tank', text: 'Hold the left and right arrow buttons beside the Fire button, or the A and D keys, to drive up to 50 pixels each turn. Steep slopes, craters (holes), the field edge and the other tank block you, and the Move number shows how much is left.' },
       { title: 'Read the wind', text: 'On Hard the Wind badge at the top shows the direction and strength for this turn (Easy, Normal and 2-player have no wind, so the same angle and power always land in the same spot). Aim a little into it so the shell drifts back onto the target.' },
         { title: 'Pick a weapon and fire', text: 'The weapon list shuffles at the start of every match and deals you ten of 27 weapons (the Daily map deals everyone the same hand). Choose one (keys 1 to 9 and 0, hover for a tip) and press "Fire!" or Space. Each weapon can be used once per match, and you get one shot per weapon (6, 10 or 15, chosen on the start menu), so every weapon in your hand gets used once.' },
@@ -1867,7 +1894,7 @@ On the field, a pointer drag measures the pull from the tank: the direction give
       'Dramatic blast effects per weapon: fireballs with embers, shockwave rings, lightning, rainbow streaks, ice spikes and dust',
       'A plane you can shoot down: it tumbles, crashes in a fireball, and scores 100 points if it lands on the enemy tank (or costs 100 on your own)',
       'Wildlife that matches the terrain (deer, camel or polar bear) walks in to watch the battle; blasts can kill it and it returns later',
-      'Drag-to-aim on the field, slingshot style, plus sliders and keyboard controls',
+      'Drag-to-aim on the field, slingshot style, plus sliders with − / + fine-tune buttons and keyboard controls',
       'Easy level also keeps a faint ghost of your previous shot on the field, like Worms, so the next aim can be corrected from it',
       'Wind badge shows one chevron per wind point in the direction it blows',
       'Easy level shows a dotted trajectory preview while dragging, so new players learn what angle, power and wind do',

@@ -23,7 +23,6 @@ import { runChecks } from './quality-checks';
 import { listDesigns, getDesign, saveDesign, deleteDesign, duplicateDesign, thumbFrom, onDesignsChange, getAutosave, putAutosave } from './designs';
 import ImageLibraryPicker from '@/components/ImageLibrary';
 import { addToLibrary } from '@/lib/image-library';
-import PlaygroundTopAd from '@/components/PlaygroundTopAd';
 import { usePremiumUnlocked, PremiumUnlockDialog, LockedExportButton } from '@/components/PremiumGate';
 import { LOCK_BACKUP, LOCK_SOCIAL_VIDEO, LOCK_SOCIAL_BULK, isPremiumSocialTemplate } from '@/lib/premium';
 
@@ -1046,8 +1045,7 @@ export default function TemplateEditor({ id, aiPrompt = '' }) {
         </aside>
 
         <div className={s.main}>
-          {/* Leaderboard ad (max 90px) above the toolbar (never between toolbar and preview): the same unit as the UI snippet editor and playgrounds; hidden at 900px and below, where the editor has its phone layout */}
-          <PlaygroundTopAd desktopOnly />
+          {/* No top ad in the editor (removed 2026-11-29 at Puneet's request): the toolbar sits at the top of the main column */}
           <div className={s.toolbar} data-scroll-toolbar>
             <div className={s.meta}>
               {/* The page's H1: the template name, or the saved design's name once it's saved */}

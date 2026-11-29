@@ -9,7 +9,6 @@ import { AddToPageMenu, ExportMenu, ForkButton, FullscreenButton, HistoryButtons
 import ConfirmDialog from '@/components/SocialPostTemplates/ConfirmDialog';
 import SavedDesignsStrip from '@/components/SavedDesignsStrip';
 import { htmlThumb } from '@/lib/html-thumb';
-import PlaygroundTopAd from '@/components/PlaygroundTopAd';
 import GalleryTopAd from '@/components/GalleryTopAd';
 import { usePremiumUnlocked, PremiumUnlockDialog, LockedExportButton } from '@/components/PremiumGate';
 import { LOCK_SECTION_EXPORT } from '@/lib/premium';
@@ -922,8 +921,7 @@ export function SectionTemplateEditor({ id, aiPrompt = '' }) {
         </aside>
 
         <div className={s.main} style={{ position: 'relative', display: 'flex', flexDirection: 'column' }}>
-          {/* Leaderboard ad (max 90px) above the toolbar (never between toolbar and preview): the same unit as the UI snippet editor and playgrounds; hidden at 900px and below, where the editor has its phone layout */}
-          <PlaygroundTopAd desktopOnly />
+          {/* No top ad in the editor (removed 2026-11-29 at Puneet's request) */}
           <div className={s.toolbar} data-scroll-toolbar>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', minWidth: 0 }}>
               <h1 className={s.metaName} title={currentDesign ? `Saved design “${currentDesign.name}”` : undefined}>{currentDesign ? currentDesign.name : t.name}</h1>
