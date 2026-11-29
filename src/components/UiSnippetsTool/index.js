@@ -2508,11 +2508,11 @@ export default function UiSnippetsTool({ initialSnippetId, isHome = false, initi
               className={`${s.headerBrand} ${s.relatedOpenBtn} ${relatedOpen ? s.relatedOpenBtnOn : ''}`}
               onClick={() => window.dispatchEvent(new Event(TOGGLE_RELATED_EVENT))}
               aria-pressed={relatedOpen}
-              title={relatedOpen ? 'Hide related snippets and view the code' : 'Show related snippets'}
-              aria-label={relatedOpen ? 'View / edit code' : 'Related snippets'}
+              title={relatedOpen ? 'Hide the snippet list and view the code' : 'Show related, all and saved snippets'}
+              aria-label={relatedOpen ? 'View / edit code' : 'Related, all and saved snippets'}
             >
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-              <span className={s.headerTitle}>{relatedOpen ? 'View / Edit Code' : 'Related / All Snippets'}</span>
+              <span className={s.headerTitle}>{relatedOpen ? 'View / Edit Code' : 'Related / All / Saved - Snippets'}</span>
             </button>
           )}
           </div>
