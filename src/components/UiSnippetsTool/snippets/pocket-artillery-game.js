@@ -255,7 +255,7 @@ const POOL = [
   { id: 'digger', name: 'Digger', r: 14, pts: 120, col: '#64748b', tip: 'Tunnels straight down' },
   { id: 'napalm', name: 'Napalm', r: 16, pts: 40, col: '#f97316', tip: 'Leaves a burning patch' },
   { id: 'dirt', name: 'Dirt Ball', r: 30, pts: 0, col: '#a16207', tip: 'Buries a tank: it must fire Dirt Remover first or it blows itself up' },
-  { id: 'remover', name: 'Dirt Remover', r: 18, pts: 0, col: '#78716c', nocpu: true, tip: 'Clears dirt in the direction you fire. Needed after being buried' },
+  { id: 'remover', name: 'Dirt Remover', r: 18, pts: 0, col: '#78716c', nocpu: true, tip: 'Clears hills and dirt along the path of your shot, so the same aim flies through next time. Needed after being buried' },
   { id: 'cluster', name: 'Cluster', r: 22, pts: 0, col: '#d946ef', tip: 'Splits into 5 bomblets at the top of its arc' },
   { id: 'zap', name: 'Zapper', r: 14, pts: 50, col: '#eab308', tip: 'Lightning jumps to a tank within 130 px' },
   { id: 'homing', name: 'Homing', r: 14, pts: 90, col: '#14b8a6', tip: 'Flies the normal arc and locks on if it passes close to the enemy tank' },
@@ -647,12 +647,55 @@ function fire(wi) {
     return;
   }
   if (w.id === 'remover') {
-    /* Dirt Remover: digs a short trench along the barrel direction, which also clears the dirt on top of the tank. */
-    const ra = t.a * Math.PI / 180;
-    for (let k = 0; k < 6; k++) crater(t.x + Math.cos(ra) * k * 12, t.y - 8 - Math.sin(ra) * k * 12, 17);
+    /* Dirt Remover: clears a corridor 2 * REMOVE_HALF wide along the path a shell would fly with this angle,
+       power (and wind), for REMOVE_RANGE px of flight. The ground is a height map, so every column the corridor
+       crosses is cut down to below it: hills, rocks and dirt mounds in the way are removed, and the same aim
+       next turn flies straight through. Digging stops where the arc comes back down into the ground (that is
+       where the shell would land anyway), and the tank's own footing is kept. */
+    const REMOVE_RANGE = 320, REMOVE_HALF = 18;
+    const ra = t.a * Math.PI / 180, ux = Math.cos(ra), uy = -Math.sin(ra);
+    const ox = t.x, oy = t.y - 8;
+    const bottom = new Float32Array(W + 1).fill(-1); /* lowest corridor y per column, -1 = not crossed */
+    const mark = (cx, cy) => {
+      for (let x = Math.max(0, Math.floor(cx - REMOVE_HALF)); x <= Math.min(W, Math.ceil(cx + REMOVE_HALF)); x++) {
+        const dx = x - cx, b = cy + Math.sqrt(Math.max(0, REMOVE_HALF * REMOVE_HALF - dx * dx));
+        if (b > bottom[x]) bottom[x] = b;
+      }
+    };
+    const sp = t.p * POWER_K, o = { x: ox + ux * 18, y: oy + uy * 18, vx: ux * sp, vy: uy * sp };
+    for (let s = 0; s <= 18; s += 2) mark(ox + ux * s, oy + uy * s); /* barrel to muzzle */
+    for (let len = 0, n = 0; len < REMOVE_RANGE && n < 1500; n++) {
+      const px = o.x, py = o.y;
+      ballistic(o);
+      if (o.x < 0 || o.x > W || o.y > H) break;
+      /* Falling into ground no higher than the tank = the landing spot, so stop there. Ground taller than the
+         tank is an obstacle (a hill or a dirt pile) and keeps being cleared. */
+      const gy = ground[Math.round(o.x)];
+      if (o.vy > 0 && o.y > gy && gy >= oy) break;
+      const seg = Math.hypot(o.x - px, o.y - py), steps = Math.max(1, Math.ceil(seg / 2));
+      for (let k = 1; k <= steps; k++) mark(px + (o.x - px) * k / steps, py + (o.y - py) * k / steps);
+      len += seg;
+    }
+    let removed = 0;
+    for (let x = 0; x <= W; x++) {
+      if (bottom[x] < 0) continue;
+      /* Never dig below the tank's own ground level (+10): the corridor clears what stands in the way, it does not dig trenches. */
+      let target = Math.min(H - 6, bottom[x], t.y + 10);
+      if (Math.abs(x - t.x) <= 14) target = Math.min(target, t.y); /* keep the tank standing (still clears a mound on top) */
+      else if (Math.abs(x - t.x) <= 40) target = Math.min(target, t.y + 4); /* no deep notch right beside the tank */
+      if (ground[x] < target) {
+        const cut = target - ground[x];
+        removed += cut;
+        /* dust where the dirt was blown away */
+        if (cut > 2 && Math.random() < 0.35) parts.push({ x: x, y: ground[x] + Math.random() * cut, vx: ux * (1.5 + Math.random() * 2) + (Math.random() - 0.5), vy: uy * 2 - Math.random() * 1.5, life: 26 + Math.random() * 20, col: Math.random() < 0.5 ? '#c99a62' : '#a8825a' });
+        ground[x] = target;
+      }
+    }
     if (t.buried) floats.push({ x: t.x, y: t.y - 34, t: 60, txt: 'Dug out!', col: '#16a34a' });
+    else if (removed > 400) floats.push({ x: ox + ux * 90, y: oy + uy * 90 - 20, t: 60, txt: 'Path cleared', col: '#78716c' });
     t.buried = false;
-    for (let k = 0; k < 18; k++) parts.push({ x: t.x + Math.cos(ra) * k * 3, y: t.y - 10 - Math.sin(ra) * k * 3, vx: Math.cos(ra) * 2 + (Math.random() - 0.5) * 2, vy: -Math.sin(ra) * 2 - Math.random() * 2, life: 28, col: '#c99a62' });
+    for (let k = 0; k < 30; k++) parts.push({ x: ox + ux * k * 8, y: oy + uy * k * 8, vx: ux * 2.5 + (Math.random() - 0.5) * 1.5, vy: uy * 2.5 - Math.random() * 1.2, life: 22 + Math.random() * 10, col: '#d6c3a5' });
+    shake = Math.max(shake, 4);
     ensureAudio(); tone(200, 80, 0.3, 'sawtooth', 0.1);
     phase = 'fly'; syncUi();
     return;
@@ -1863,7 +1906,7 @@ At the start of a match the weapon buttons flicker through random names, then se
 
 **Move, bury and dig out**
 
-Hold the move buttons or the A and D keys to drive up to 50 pixels a turn. Slopes that are too steep, craters, the field edge and the other tank all block the move. A Dirt Ball that lands on a tank buries it, and a buried tank that fires anything but the Dirt Remover blows itself up for a 40 point penalty, so the Remover digs a trench in the fired direction to set it free. A hand with a Dirt Ball always includes a Remover.
+Hold the move buttons or the A and D keys to drive up to 50 pixels a turn. Slopes that are too steep, craters, the field edge and the other tank all block the move. A Dirt Ball that lands on a tank buries it, and a buried tank that fires anything but the Dirt Remover blows itself up for a 40 point penalty, so the Remover clears it. The Remover also clears any hill or dirt pile along the path a shell would fly with your angle and power, so the same aim goes straight through next turn. A hand with a Dirt Ball always includes a Remover.
 
 **A sky with birds, four themes and textured soil**
 
@@ -1888,7 +1931,7 @@ On the field, a pointer drag measures the pull from the tank: the direction give
       'Destructible terrain stored as a one-dimensional height map, carved by craters and raised by dirt',
       'Wind that changes every turn on Hard and bends the shells, shown in a badge on the field; Easy, Normal and 2-player are calm',
       'A shuffled hand of ten weapons from a pool of 27, each usable once, 6, 10 or 15 shots per player: Missile, Big Boom, Triple, Bouncer, Mini Nuke, Roller, Digger, Napalm, Dirt Ball, Cluster, Zapper, Homing, Sticky, Balloon, Meteors, Dirt Remover, Firework, Popcorn, Mole, Snowball, Black Hole, Boomerang, Laser Strike, Quake, Magnet, Volcano and Teleporter',
-      'Bury and dig out: a Dirt Ball that lands on a tank buries it, a buried tank that fires anything else blows itself up (-40 points), and the Dirt Remover digs a trench in the fired direction to free it; a hand with a Dirt Ball always includes a Dirt Remover',
+      'Bury and dig out: a Dirt Ball that lands on a tank buries it, a buried tank that fires anything else blows itself up (-40 points), and the Dirt Remover frees it and clears hills and dirt along the shot’s flight path; a hand with a Dirt Ball always includes a Dirt Remover',
       'Creative weapons: Cluster splits into bomblets, Zapper arcs lightning to a nearby tank, Homing locks on when it passes close to the enemy, Sticky glues to a tank and blows up, Balloon floats down in slow motion, Meteors rain from the sky',
       'Friendly fire: any weapon whose blast reaches your own tank costs you points, and the score can go below zero',
       'Dramatic blast effects per weapon: fireballs with embers, shockwave rings, lightning, rainbow streaks, ice spikes and dust',
@@ -1933,7 +1976,7 @@ On the field, a pointer drag measures the pull from the tank: the direction give
       { q: 'What happens when a shell hits a bird?', a: 'The number of birds depends on the level: none on Easy, one on Normal and in 2-player, two on Hard. Each bird is a small object with a position, speed and flap phase. If a shell comes within about 12 pixels, the shell is marked dead without exploding, the bird switches to a falling state with feather particles, and the turn moves on. It respawns off screen after it drops.' },
       { q: 'How does tank movement work?', a: 'While a move button or the A or D key is held, the active tank moves 1.5 pixels per physics step, up to 50 pixels per turn. A move is refused if the new column is more than 3 pixels higher or lower, if the spot is a hole (clearly lower than the ground 12 pixels away on both sides), if it leaves the field, or if it would come within 36 pixels of the other tank. The tank then reads the height of its new column, so it follows the terrain.' },
       { q: 'How does the weapon shuffle work?', a: 'When a match starts, dealHand(seed) shuffles the POOL array with a seeded Fisher-Yates shuffle and keeps the first ten. The buttons flicker through random names for about a second as a shuffle effect, then show the hand. Because the Daily map uses the date as the seed, everyone gets the same hand that day.' },
-      { q: 'What happens when a tank is buried?', a: 'A Dirt Ball that lands within its blast radius of a tank sets that tank buried flag and draws a mound over it. While buried, any weapon except the Dirt Remover explodes on the tank itself, costs the shooter 40 points and clears the dirt. The Dirt Remover carves a short trench along the barrel direction and clears the flag. A nearby blast from a normal weapon also frees a buried tank. The hand dealer always adds a Dirt Remover when the hand contains a Dirt Ball.' },
+      { q: 'What happens when a tank is buried?', a: 'A Dirt Ball that lands within its blast radius of a tank sets that tank buried flag and draws a mound over it. While buried, any weapon except the Dirt Remover explodes on the tank itself, costs the shooter 40 points and clears the dirt. The Dirt Remover clears the flag and cuts a 36 px wide corridor along the path a shell would fly with the current angle, power and wind (up to 320 px of flight), lowering every column of ground in the way but never below the tank’s own level, so the same aim flies straight through on the next turn. A nearby blast from a normal weapon also frees a buried tank. The hand dealer always adds a Dirt Remover when the hand contains a Dirt Ball.' },
       { q: 'What is the daily map?', a: 'It seeds the random generator with today\'s date as a number, so the terrain, the theme, the tank positions and the wind sequence are the same for everyone that day.' },
       { q: 'How do I add a new weapon?', a: 'Add an entry to the POOL array with a name, blast radius, points and colour. Special behaviour such as the Triple spread, the Bouncer hops, the Roller run or the Digger tunnel lives in fire(), step() and explode(), keyed by the weapon id. The weapon buttons are built from the array, so a new entry shows up by itself.' },
       { q: 'How do I change the CPU difficulty?', a: 'Edit the LEVELS array: err is the aim error in degrees and slip is the chance of a bigger mistake. Easy, Normal and Hard just select one of the three rows, and the search over angles and powers stays the same.' },
@@ -1946,7 +1989,7 @@ On the field, a pointer drag measures the pull from the tank: the direction give
 - Store terrain as a height array with one value per pixel column. Explosions carve a circular crater by lowering columns; a Dirt Ball weapon raises them. Tanks sit on the surface and settle after each blast.
 - Controls: Angle slider 0-180, Power slider 10-100, Fire button, arrow keys to aim (Shift for bigger steps), Space to fire, keys 1-9 and 0 to choose a weapon, and slingshot-style drag on the field (pull back from the tank: direction = angle, length = power). Works with touch.
 - Physics on a fixed 60 Hz step: shell velocity from angle and power, constant gravity, and a per-turn wind from -5 to 5 shown in a badge (wind only on the Hard level).
-- A pool of 27 weapons; at the start of each match the weapon buttons flicker through random names (a shuffle animation) and settle on a hand of ten, the Daily map dealing everyone the same hand. Hover shows a tip. Each usable once per match. Extra pool weapons: Cluster (splits into 5 bomblets at the apex), Zapper (lightning to a tank within 130 px, +25), Homing (normal arc, locks on within 60 px of the enemy), Sticky (sticks to a tank or the ground, blinks, explodes after about 1.4 s), Balloon (floats down the standard arc in slow motion), Meteors (four meteors fall around the impact). Base weapons: Missile, Big Boom (large radius), Triple (three shells spread by 7 degrees), Bouncer (two hops), Mini Nuke (huge crater, fewer points), Roller (rolls along the ground after landing), Digger (five stacked craters straight down), Napalm (small blast that leaves a burning patch scoring 12 points every 25 frames an enemy tank stands in it), Dirt Ball (no points, but it buries a tank that lands inside its radius). Also a Dirt Remover weapon: a buried tank that fires anything else blows up on itself for a 40 point penalty, the Dirt Remover digs a trench along the barrel direction and frees it, and a dealt hand with a Dirt Ball always includes a Dirt Remover.
+- A pool of 27 weapons; at the start of each match the weapon buttons flicker through random names (a shuffle animation) and settle on a hand of ten, the Daily map dealing everyone the same hand. Hover shows a tip. Each usable once per match. Extra pool weapons: Cluster (splits into 5 bomblets at the apex), Zapper (lightning to a tank within 130 px, +25), Homing (normal arc, locks on within 60 px of the enemy), Sticky (sticks to a tank or the ground, blinks, explodes after about 1.4 s), Balloon (floats down the standard arc in slow motion), Meteors (four meteors fall around the impact). Base weapons: Missile, Big Boom (large radius), Triple (three shells spread by 7 degrees), Bouncer (two hops), Mini Nuke (huge crater, fewer points), Roller (rolls along the ground after landing), Digger (five stacked craters straight down), Napalm (small blast that leaves a burning patch scoring 12 points every 25 frames an enemy tank stands in it), Dirt Ball (no points, but it buries a tank that lands inside its radius). Also a Dirt Remover weapon: a buried tank that fires anything else blows up on itself for a 40 point penalty, the Dirt Remover frees it and clears a corridor along the shot's flight path (hills and dirt in the way are cut down, never below the tank's own level), and a dealt hand with a Dirt Ball always includes a Dirt Remover.
 - Every weapon flies the same standard arc, so the same angle and power (and wind) always land on the same spot; weapons only differ in what happens at the apex or on landing (Balloon is the same arc in slow motion, Boomerang swings out and returns to it, Homing only locks on near the enemy).
 - 6, 10 or 15 shots each (picked on the start menu, 10 by default, the Daily map always 10), alternating, one per weapon in the hand. Score the enemy by blast distance: pts * (1 - distance / (radius + 13)), with floating +points text.
 - CPU opponent with Easy, Normal and Hard levels (aim error and slip chance): pick an unused weapon, try many angle and power pairs with an offline simulate() copy of the physics, choose the closest landing to the player, add a random error. Also a 2 players mode on one device that swaps the controls between the tanks.
