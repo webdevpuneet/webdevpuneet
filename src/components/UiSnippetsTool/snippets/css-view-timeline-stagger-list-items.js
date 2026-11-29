@@ -1,134 +1,256 @@
 const cssViewTimelineStaggerListItems = {
   id: 'css-view-timeline-stagger-list-items',
   title: 'CSS View Timeline Stagger List Items',
-  lastmod: '2026-09-16',
+  lastmod: '2026-11-29',
   category: 'scroll',
-  html: `<section class="vsl-intro"><h1>A List That Staggers Without Orchestration</h1><p>Each row below fades and slides in on its own independent <code>animation-timeline: view()</code> — every item has a slightly different animation-range, so the list reads as staggered even though nothing is coordinating them.</p></section>
-<ul class="vsl-list">
-  <li class="vsl-item"><span class="vsl-index">01</span><div><h3>Draft the brief</h3><p>Define scope, audience, and success criteria before any design work begins.</p></div></li>
-  <li class="vsl-item"><span class="vsl-index">02</span><div><h3>Sketch the flows</h3><p>Rough wireframes to validate structure before visual polish.</p></div></li>
-  <li class="vsl-item"><span class="vsl-index">03</span><div><h3>Design the system</h3><p>Typography, color, spacing — a small reusable toolkit, not one-off screens.</p></div></li>
-  <li class="vsl-item"><span class="vsl-index">04</span><div><h3>Prototype and test</h3><p>Put it in front of five real users before writing a line of production code.</p></div></li>
-  <li class="vsl-item"><span class="vsl-index">05</span><div><h3>Build and ship</h3><p>Incremental releases behind a flag, measured against the original brief.</p></div></li>
-  <li class="vsl-item"><span class="vsl-index">06</span><div><h3>Measure and iterate</h3><p>Close the loop — the brief was a hypothesis, not a promise.</p></div></li>
-</ul>
-<section class="vsl-outro"><p>Every row above entered on its own schedule — no JavaScript ever computed a stagger delay.</p></section>`,
+  html: `<main class="vsl-page">
+<header class="vsl-intro">
+  <span class="vsl-kicker">How we work</span>
+  <h1>From brief to launch, in six steps</h1>
+  <p>Scroll down. Each step slides in, its contents arrive one after another, it lights up as it passes the middle of the screen and gets ticked off once you are past it. All of it is CSS <code>view()</code> timelines, with no JavaScript.</p>
+</header>
+
+<div class="vsl-track">
+  <span class="vsl-rail" aria-hidden="true"><i></i></span>
+  <ol class="vsl-list">
+    <li class="vsl-step">
+      <span class="vsl-dot" aria-hidden="true"></span>
+      <article class="vsl-card">
+        <div class="vsl-head"><span class="vsl-icon"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><span class="vsl-num">Step 01</span></div>
+        <h3>Draft the brief</h3>
+        <p>Agree on scope, audience and what success looks like before any design work starts.</p>
+        <div class="vsl-tags"><span>Week 1</span><span>Workshop</span></div>
+      </article>
+    </li>
+    <li class="vsl-step">
+      <span class="vsl-dot" aria-hidden="true"></span>
+      <article class="vsl-card">
+        <div class="vsl-head"><span class="vsl-icon"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span><span class="vsl-num">Step 02</span></div>
+        <h3>Sketch the flows</h3>
+        <p>Rough wireframes test the structure while changes are still cheap.</p>
+        <div class="vsl-tags"><span>Week 2</span><span>Wireframes</span></div>
+      </article>
+    </li>
+    <li class="vsl-step">
+      <span class="vsl-dot" aria-hidden="true"></span>
+      <article class="vsl-card">
+        <div class="vsl-head"><span class="vsl-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span class="vsl-num">Step 03</span></div>
+        <h3>Design the system</h3>
+        <p>Type, colour and spacing as a small reusable kit, not a pile of one-off screens.</p>
+        <div class="vsl-tags"><span>Weeks 3–4</span><span>Design system</span></div>
+      </article>
+    </li>
+    <li class="vsl-step">
+      <span class="vsl-dot" aria-hidden="true"></span>
+      <article class="vsl-card">
+        <div class="vsl-head"><span class="vsl-icon"><svg viewBox="0 0 24 24"><path d="M4 4l7 17 2.5-7.5L21 11z"/></svg></span><span class="vsl-num">Step 04</span></div>
+        <h3>Prototype and test</h3>
+        <p>Five real users try a clickable prototype before a line of production code is written.</p>
+        <div class="vsl-tags"><span>Week 5</span><span>User testing</span></div>
+      </article>
+    </li>
+    <li class="vsl-step">
+      <span class="vsl-dot" aria-hidden="true"></span>
+      <article class="vsl-card">
+        <div class="vsl-head"><span class="vsl-icon"><svg viewBox="0 0 24 24"><path d="M5 19c1-4 3-7 7-11 3-3 6-4 8-4 0 2-1 5-4 8-4 4-7 6-11 7z"/><path d="M9 15l-3 3M14 6l4 4"/></svg></span><span class="vsl-num">Step 05</span></div>
+        <h3>Build and ship</h3>
+        <p>Small releases behind a feature flag, each one checked against the brief.</p>
+        <div class="vsl-tags"><span>Weeks 6–9</span><span>Releases</span></div>
+      </article>
+    </li>
+    <li class="vsl-step">
+      <span class="vsl-dot" aria-hidden="true"></span>
+      <article class="vsl-card">
+        <div class="vsl-head"><span class="vsl-icon"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="vsl-num">Step 06</span></div>
+        <h3>Measure and iterate</h3>
+        <p>Close the loop with real numbers. The brief was a hypothesis, not a promise.</p>
+        <div class="vsl-tags"><span>Ongoing</span><span>Analytics</span></div>
+      </article>
+    </li>
+  </ol>
+</div>
+
+<footer class="vsl-outro">
+  <h2>That's the whole process.</h2>
+  <p>Scroll back up and the ticks come off one by one, because every effect is tied to scroll position.</p>
+  <a class="vsl-btn" href="#">Start a project</a>
+</footer>
+</main>`,
+
   css: `*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,sans-serif;background:#0a0a11;color:#f1eff9}
-code{background:rgba(8,145,178,.16);color:#7dd3ec;padding:2px 6px;border-radius:5px;font-size:.9em;font-family:ui-monospace,Consolas,monospace}
+html,body{background:#0a0a11}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#f1eff9}
+code{background:rgba(34,211,238,.14);color:#7dd3ec;padding:2px 6px;border-radius:5px;font-size:.9em;font-family:ui-monospace,Consolas,monospace}
 
-.vsl-intro,.vsl-outro{min-height:54vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px;padding:24px;max-width:580px;margin:0 auto}
-.vsl-intro h1{font-size:clamp(28px,5.2vw,46px);letter-spacing:-.02em}
+.vsl-intro,.vsl-outro{min-height:62vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:14px;padding:48px 24px;max-width:620px;margin:0 auto}
+.vsl-kicker{font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#22d3ee}
+.vsl-intro h1{font-size:clamp(30px,5.4vw,52px);line-height:1.05;letter-spacing:-.03em}
+.vsl-outro h2{font-size:clamp(26px,4vw,38px);letter-spacing:-.02em}
 .vsl-intro p,.vsl-outro p{color:#a29fbf;font-size:16px;line-height:1.75}
+.vsl-btn{margin-top:8px;padding:12px 22px;border-radius:999px;font-weight:700;font-size:14px;color:#06222b;text-decoration:none;background:linear-gradient(90deg,#22d3ee,#a78bfa)}
+.vsl-btn:focus-visible{outline:2px solid #22d3ee;outline-offset:3px}
 
-.vsl-list{list-style:none;max-width:620px;margin:0 auto;padding:8vh 24px 22vh;display:flex;flex-direction:column;gap:14vh}
-.vsl-item{
-  display:flex;gap:18px;align-items:flex-start;
-  background:linear-gradient(155deg,#12101d,#0b0a13);
-  border:1px solid #201d2e;border-radius:16px;padding:22px 24px;
+/* ---------- base = finished state (no scroll-driven support, or reduced motion) ---------- */
+.vsl-track{position:relative;max-width:1000px;margin:0 auto;padding:4vh 24px 10vh}
+.vsl-rail{position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:rgba(255,255,255,.08);border-radius:2px}
+.vsl-rail i{position:absolute;inset:0;border-radius:2px;background:linear-gradient(#22d3ee,#a78bfa);transform-origin:top}
+.vsl-list{list-style:none;display:grid;gap:6vh}
+/* desktop: cards alternate left and right of the rail */
+.vsl-step{display:grid;grid-template-columns:1fr 64px 1fr;align-items:center}
+.vsl-dot{grid-column:2;grid-row:1;justify-self:center;position:relative;z-index:1;width:20px;height:20px;border-radius:50%;
+  background:#22d3ee;border:2px solid #22d3ee;box-shadow:0 0 0 6px rgba(34,211,238,.14)}
+.vsl-dot::after{content:"";position:absolute;left:50%;top:44%;width:5px;height:9px;margin:-5px 0 0 -2.5px;border:solid #06222b;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.vsl-card{--from-x:-48px;grid-column:1;grid-row:1;padding:22px 24px;border-radius:18px;border:1px solid #221f33;
+  background:linear-gradient(155deg,#141222,#0c0b15)}
+.vsl-step:nth-child(even) .vsl-card{--from-x:48px;grid-column:3}
+.vsl-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.vsl-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:rgba(34,211,238,.12);color:#22d3ee}
+.vsl-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vsl-num{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#7c78a0}
+.vsl-card h3{font-size:20px;letter-spacing:-.01em}
+.vsl-card p{color:#a29fbf;font-size:14.5px;line-height:1.65;margin-top:6px}
+.vsl-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.vsl-tags span{font-size:11.5px;font-weight:600;color:#c9c5e6;padding:4px 10px;border-radius:999px;background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.22)}
 
-  view-timeline-name:--row-in;
-  view-timeline-axis:block;
-  animation:vsl-rise linear both;
-  animation-timeline:--row-in;
+@media (max-width:760px){
+  .vsl-rail{left:46px} /* 24px track padding + half of the 44px dot column */
+  .vsl-step{grid-template-columns:44px 1fr;gap:6px}
+  .vsl-dot{grid-column:1}
+  .vsl-card,.vsl-step:nth-child(even) .vsl-card{--from-x:28px;grid-column:2}
 }
-@keyframes vsl-rise{
-  from{ opacity:0; transform:translateY(46px) scale(.97) }
-  to{ opacity:1; transform:translateY(0) scale(1) }
+
+/* ---------- enhanced: every effect is a view() timeline ---------- */
+@media (prefers-reduced-motion:no-preference){
+@supports (animation-timeline:view()){
+  /* Each step names its own view timeline; the card, its children and the dot all read it. */
+  .vsl-step{view-timeline:--step block}
+  .vsl-track{view-timeline:--track block}
+
+  /* The card slides in from its own side while sharpening, and glows while it crosses the middle. */
+  .vsl-card{
+    animation:vsl-in linear both,vsl-focus linear both;
+    animation-timeline:--step,--step;
+    animation-range:entry 0% entry 90%,cover 25% cover 75%;
+  }
+  /* The stagger: the card's children arrive one after another on the same timeline. */
+  .vsl-card > *{animation:vsl-child linear both;animation-timeline:--step}
+  .vsl-card > :nth-child(1){animation-range:entry 15% entry 65%}
+  .vsl-card > :nth-child(2){animation-range:entry 25% entry 75%}
+  .vsl-card > :nth-child(3){animation-range:entry 35% entry 85%}
+  .vsl-card > :nth-child(4){animation-range:entry 45% entry 100%}
+
+  /* The dot lights up as its step reaches the middle (cover 50%) and keeps the tick after. */
+  .vsl-dot{animation:vsl-dot linear both;animation-timeline:--step;animation-range:cover 44% cover 52%}
+  .vsl-dot::after{animation:vsl-tick linear both;animation-timeline:--step;animation-range:cover 48% cover 54%}
+
+  /* The rail fills so its tip sits at the middle of the screen:
+     0 when the track's top reaches the middle, 1 when its bottom does. */
+  .vsl-rail i{animation:vsl-fill linear both;animation-timeline:--track;animation-range:cover 50vh cover calc(100% - 50vh)}
 }
-/* Each item gets a slightly different animation-range so, even though every
-   row is driven by an entirely independent view() timeline, the reveal
-   reads as a deliberate stagger rather than six identical mechanical pops. */
-.vsl-item:nth-child(1){ animation-range:entry 0% cover 30% }
-.vsl-item:nth-child(2){ animation-range:entry 4% cover 36% }
-.vsl-item:nth-child(3){ animation-range:entry 8% cover 42% }
-.vsl-item:nth-child(4){ animation-range:entry 2% cover 32% }
-.vsl-item:nth-child(5){ animation-range:entry 6% cover 40% }
-.vsl-item:nth-child(6){ animation-range:entry 0% cover 34% }
+}
 
-.vsl-index{font-size:13px;font-weight:800;color:#22d3ee;letter-spacing:.06em;padding-top:3px;flex-shrink:0}
-.vsl-item h3{font-size:19px;letter-spacing:-.01em}
-.vsl-item p{color:#9b97b6;font-size:14.5px;line-height:1.65;margin-top:6px}
+@keyframes vsl-in{
+  from{opacity:0;transform:translate(var(--from-x),40px) scale(.96);filter:blur(6px)}
+  to{opacity:1;transform:none;filter:blur(0)}
+}
+@keyframes vsl-focus{
+  0%,100%{border-color:#221f33;box-shadow:0 0 0 rgba(34,211,238,0)}
+  50%{border-color:rgba(34,211,238,.6);box-shadow:0 24px 60px -24px rgba(34,211,238,.45)}
+}
+@keyframes vsl-child{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes vsl-dot{
+  from{background:#0a0a11;border-color:#3b3752;box-shadow:0 0 0 0 rgba(34,211,238,0)}
+  to{background:#22d3ee;border-color:#22d3ee;box-shadow:0 0 0 6px rgba(34,211,238,.14),0 0 24px rgba(34,211,238,.55)}
+}
+@keyframes vsl-tick{from{opacity:0;transform:rotate(45deg) scale(.4)}to{opacity:1;transform:rotate(45deg) scale(1)}}
+@keyframes vsl-fill{from{transform:scaleY(0)}to{transform:scaleY(1)}}`,
 
-@supports not (animation-timeline: view()){
-  .vsl-item{opacity:1;transform:none;animation:none}
-}`,
-  js: `// Every row above fades and slides in via CSS animation-timeline: view() --
-// each .vsl-item declares its own named view-timeline, and each gets its
-// own slightly different animation-range so the reveal reads as staggered
-// with zero JavaScript orchestration or runtime code at all.`,
+  // Thumbnail only: skip the intro so the preview image shows the timeline itself.
+  previewCss: '.vsl-intro{display:none}.vsl-track{padding-top:60px}',
+
+  js: `// No JavaScript. Every effect on this page is a CSS scroll-driven animation:
+// each .vsl-step has its own view-timeline (--step) that drives the card's
+// slide-in and glow, the staggered arrival of its contents, and the dot and
+// tick; the track's view-timeline (--track) fills the rail.`,
+
   seo: {
-    title: 'CSS View Timeline Stagger List Items — Native animation-timeline: view()',
-    description: 'A vertical list where every row fades and slides in independently as it enters the viewport, using native CSS animation-timeline: view() with per-item animation-range for a staggered feel — no JavaScript. Exports to React, Vue & Tailwind.',
+    title: 'CSS View Timeline Stagger List — Scroll Timeline, No JS',
+    description: 'A six-step process timeline in pure CSS: cards slide in, their contents stagger, each glows at the centre, dots tick off and the rail fills on view() timelines.',
     about: {
-      title: 'CSS View Timeline Stagger List Items — A Convincing Stagger With No Orchestration Code',
-      description: `A staggered list reveal is normally built with JavaScript computing a \`transition-delay\` or \`animation-delay\` per item, usually as \`index * 80ms\`, tied to an IntersectionObserver watching the whole list. This snippet produces the same staggered feel from a completely different mechanism: every row has its own fully independent \`animation-timeline: view()\`, and a slightly different \`animation-range\` per item does the work a hand-written delay normally would.
+      title: 'CSS View Timeline Stagger List Items — A Process Timeline Built Only From Scroll-Driven CSS',
+      description: `This snippet is a "From brief to launch" process timeline with six steps on a vertical rail. As you scroll, each step's card slides in from its side of the rail and sharpens out of a blur. Inside the card the icon and step number, the title, the text and the tags arrive one after another. The card glows while it crosses the middle of the screen, the step's dot lights up and gets a tick once you have passed it, and the rail fills behind you with its tip always at the middle of the screen. Scroll back up and every tick comes off again. There is no JavaScript at all: every effect is a CSS scroll-driven animation.
 
-**Independent timelines, not a shared delay sequence**
+**One named view timeline per step**
 
-Unlike a JS stagger, where every item's delay is relative to when the *list* entered view, each \`.vsl-item\` here has \`view-timeline-name: --row-in\` and is timed purely by *its own* transit through the viewport — a row further down the page naturally animates later simply because the user has to scroll further to reach it. There is no shared "list entered" moment being fanned out across items at all.
+Each \`.vsl-step\` declares \`view-timeline: --step block\`. A named view timeline is visible to the element's descendants, so the card, every child inside the card, the dot and the dot's \`::after\` tick can all use \`animation-timeline: --step\` and read the same step's progress through the viewport. Each one then picks its own slice of that progress with \`animation-range\`.
 
-**animation-range as the stagger mechanism**
+**A real stagger, from ranges on one timeline**
 
-Because every row's timeline is independent, giving them all the identical \`animation-range\` would make each row's reveal look mechanically identical, just offset by scroll position — visually fine, but not distinctly "staggered." Nudging \`animation-range\`'s \`entry\` and \`cover\` percentages slightly per item (for example \`entry 0% cover 30%\` versus \`entry 8% cover 42%\`) varies how early each row starts and how long it takes to settle, producing the same kind of irregular, hand-tuned rhythm a JS stagger achieves with delay values, but expressed entirely as CSS ranges instead of timing offsets.
+The card's four children use one keyframe (\`vsl-child\`, a fade and a small rise) with ranges that start ten points apart: \`entry 15% entry 65%\`, \`entry 25% entry 75%\`, \`entry 35% entry 85%\` and \`entry 45% entry 100%\`. Because they share the step's timeline, they always arrive in the same order and spacing no matter how fast you scroll, which is exactly what a stagger is. No delays, no \`--i\` index variables and no script.
 
-**Why this differs from [CSS View Timeline Card Flip In](/ui-snippets/css-view-timeline-card-flip-in/)**
+**Entry, focus and done, from named ranges**
 
-That snippet varies *keyframe direction* per card (alternating left/right hinges) while keeping \`animation-range\` uniform. This snippet keeps the keyframes identical across every row and instead varies *animation-range* per row — two different ways of using per-element view timelines to avoid a mechanically uniform reveal.
+The card's slide-in runs over \`entry 0% entry 90%\`, the part of the scroll where the step is coming into view. Its glow runs over \`cover 25% cover 75%\` with a keyframe that peaks at 50%, and \`cover 50%\` is the moment the step's centre lines up with the viewport's centre, so the brightest point is always the middle of the screen. The dot changes over \`cover 44% cover 52%\` and the tick over \`cover 48% cover 54%\`. With \`animation-fill-mode: both\`, a view-timeline animation keeps its end state after its range, so a passed step stays ticked, and keeps its start state before, so a step you have not reached yet stays empty.
 
-**Browser support**
+**A rail that tracks the middle of the screen**
 
-Chromium-based browsers (Chrome, Edge, Opera, Brave) support \`animation-timeline: view()\` today; Firefox and Safari support is still landing. The \`@supports not (animation-timeline: view())\` block removes the animation entirely, so unsupported browsers see a fully visible, static list rather than rows stuck invisible.
+The whole list sits in \`.vsl-track\`, which declares its own \`--track\` timeline. The rail fill scales from 0 to 1 over \`cover 50vh cover calc(100% - 50vh)\`. The cover range starts when the track's top reaches the bottom of the viewport, so 50vh later its top is at the middle; it ends when the track's bottom leaves the top, so 50vh earlier its bottom is at the middle. Between those points the fill's tip stays on the middle of the screen, which lines it up with the dots lighting up.
 
-**Customizing it**
+**Alternating sides from one variable**
 
-Add more variation to the per-item \`animation-range\` values for a more pronounced stagger, or make the variation systematic (\`entry calc(var(--i) * 2%)\`) if you have many list items and don't want to hand-tune each one. Pair it with [CSS View Timeline Card Flip In](/ui-snippets/css-view-timeline-card-flip-in/) directly below a hero for a full scroll-driven page.`,
+On desktop each step is a three-column grid (card, rail, empty), and even steps move their card to the third column. The slide-in keyframe reads a \`--from-x\` custom property, set to -48px on the left and 48px on the right, so each card comes in from its own side with one keyframe. On phones the rail moves to the left and every card sits to its right.
+
+**Progressive enhancement**
+
+The base CSS is the finished timeline: cards visible, dots lit and ticked, rail full. The view timelines and animations live inside \`@media (prefers-reduced-motion: no-preference)\` and \`@supports (animation-timeline: view())\`, so browsers without scroll-driven animations and anyone who prefers reduced motion get a complete, readable page instead of hidden cards. See [CSS View Timeline Card Flip In](/ui-snippets/css-view-timeline-card-flip-in/) and [CSS Scroll Timeline Gauge Needle](/ui-snippets/css-scroll-timeline-gauge-needle/) for more native scroll-driven techniques.`,
     },
-    howToUse: { type: 'steps', items: [
-      { title: 'Paste the HTML, CSS, and JS', text: 'An intro, a six-row list, and an outro render — no CDN needed.' },
-      { title: 'Scroll down slowly', text: 'Each row fades and slides in independently as it enters the viewport, reading as a deliberate stagger.' },
-      { title: 'Compare the timing between rows', text: 'Notice each row starts and settles on a very slightly different animation-range.' },
-      { title: 'Scroll back up', text: 'Rows animate in reverse as they re-exit downward (animation both).' },
-      { title: 'Tune the stagger feel', text: 'Widen or narrow the differences between each nth-child’s animation-range values.' },
-      { title: 'Export in your format', text: 'Click "HTML" for a standalone file, "JSX" for a React component, or "Tailwind" for a React + Tailwind version.' },
-    ] },
+    howToUse: {
+      type: 'steps',
+      items: [
+        { title: 'Paste the HTML and CSS', text: 'No JavaScript is needed. You get an intro, a six-step timeline on a vertical rail, and an outro with a button.' },
+        { title: 'Scroll through the steps', text: 'Each card slides in from its side, its contents arrive one after another, it glows at the middle of the screen and its dot gets a tick as you pass.' },
+        { title: 'Scroll back up', text: 'The ticks come off and the rail empties, because every effect follows scroll position.' },
+        { title: 'Edit the steps', text: 'Change the icon SVG, step number, title, text and tags in each .vsl-step. Add or remove steps freely; nothing depends on the count.' },
+        { title: 'Tune the timing', text: 'Move the animation-range values: the entry ranges control the slide-in and the stagger, the cover ranges control the glow and when the tick appears.' },
+        { title: 'Restyle it', text: 'Change the cyan and violet in the rail gradient, the dot, the focus glow and the tags to match your brand.' },
+      ],
+    },
     features: [
-      'Per-item named view timelines — every row animates on its own fully independent schedule',
-      'Slightly varied animation-range per item stands in for a hand-computed stagger delay',
-      'No JavaScript index-based delay math (index * ms) anywhere in the file',
-      'Identical keyframes across all rows — only the range differs, keeping the CSS simple',
-      'Compositor-friendly opacity + transform combination for a smooth settle',
-      'Zero IntersectionObserver or scroll event listeners',
-      'Bidirectional by default — animation ... both replays correctly scrolling up or down',
-      '@supports fallback renders a fully visible static list instead of stuck-invisible rows',
+      'Real in-card stagger: icon, title, text and tags arrive in order on one shared view timeline',
+      'Cards slide in from their own side of the rail and sharpen out of a blur',
+      'Focus glow peaks exactly when a step crosses the middle of the screen (cover 50%)',
+      'Dots light up and get a tick once passed, and untick when you scroll back',
+      'Rail fill whose tip tracks the middle of the screen, using cover 50vh and calc(100% - 50vh)',
+      'Alternating left and right layout on desktop, rail on the left on phones',
+      'Zero JavaScript: every effect is a CSS view() timeline',
+      'Progressive enhancement: the base CSS is the finished timeline for unsupported browsers and reduced motion',
     ],
     useCases: [
-      { icon: 'APP', title: 'Feature or benefit lists', desc: 'A CSS-only alternative to JS-staggered list reveals for marketing pages.' },
-      { icon: 'FLOW', title: 'Process or step-by-step explainer lists', desc: 'Pair with numbered steps like the ones in this demo to pace a how-it-works section.' },
-      { icon: 'LEARN', title: 'Learn per-element view-timeline staggering', desc: 'A focused demo of using animation-range variation instead of animation-delay for a stagger effect.' },
-      { icon: 'DESIGN', title: 'FAQ or changelog lists', desc: 'Give a long list of entries a lively but lightweight entrance with zero JS overhead.' },
-      { icon: 'CODE', title: 'Replace a JS index * delay stagger', desc: 'Removes the need for computing and applying per-item animation-delay values in JavaScript.' },
-      { icon: 'CODE', title: 'Related: CSS View Timeline Card Flip In', desc: 'See [CSS View Timeline Card Flip In](/ui-snippets/css-view-timeline-card-flip-in/) for a related per-element view() entrance using varied keyframe direction instead.' },
-      { icon: 'CODE', title: 'Related: CSS Scroll Timeline Gauge Needle', desc: 'See [CSS Scroll Timeline Gauge Needle](/ui-snippets/css-scroll-timeline-gauge-needle/) for another native scroll-bound technique worth pairing with this list.' },
+      { icon: 'FLOW', title: 'Agency and studio process sections', desc: 'Show how a project runs from brief to launch, with each phase ticked off as the visitor reads.' },
+      { icon: 'WEB', title: 'Onboarding and setup guides', desc: 'Walk users through the steps to get started, with a rail that shows how far down the list they are.' },
+      { icon: 'APP', title: 'Product roadmaps and release notes', desc: 'Turn milestones or releases into a timeline that lights up as people scroll through them.' },
+      { icon: 'DESIGN', title: 'Company history and "about us" pages', desc: 'Present years and milestones on an alternating timeline without any animation library.' },
+      { icon: 'LEARN', title: 'Learning scroll-driven animations', desc: 'Named view timelines, entry and cover ranges, fill modes and length offsets, all in one small example.' },
     ],
     faqs: [
-      { q: 'How can six list items stagger without any shared "list entered" trigger?', a: 'Each item has its own fully independent animation-timeline: view() tracking only that item’s own transit through the viewport. A row further down the page naturally animates later purely because reaching it requires more scrolling — there is no shared list-level trigger being fanned out with delays at all.' },
-      { q: 'Why does each item have a different animation-range instead of the same one?', a: 'If every row used an identical animation-range, each would reveal in an identical manner relative to its own entry — fine, but mechanically uniform. Nudging the entry and cover percentages slightly per item varies how early each row starts and how long it takes to settle, producing an irregular, hand-tuned rhythm similar to what a JavaScript stagger delay would achieve.' },
-      { q: 'How is this different from the Card Flip In snippet’s approach?', a: 'Card Flip In keeps animation-range uniform across cards and instead varies the keyframe rule (alternating rotation direction) per card. This snippet keeps the keyframes identical for every row and instead varies animation-range per row — two different ways of using per-element view timelines to avoid a mechanically uniform reveal.' },
-      { q: 'What happens in browsers without animation-timeline: view() support?', a: 'The @supports not (animation-timeline: view()) block removes the animation and transform entirely, so unsupported browsers see a fully visible, static list rather than rows stuck invisible or mid-slide.' },
-      { q: 'Can I generate the animation-range variation programmatically for a long list?', a: 'Yes — for a list with many items, define animation-range using a CSS custom property set inline per item (for example style=\"--i: 3\") and reference it with calc(), such as animation-range: entry calc(var(--i) * 1.5%) cover calc(30% + var(--i) * 2%), instead of hand-writing an nth-child rule for every row.' },
+      { q: 'How does the stagger work without JavaScript or delays?', a: 'Every child inside a card uses the same keyframe and the same timeline, the step\'s named view timeline, but with an animation-range that starts ten points later than the previous one. Since they all read the same scroll progress, they always arrive in the same order and spacing, however fast or slow you scroll.' },
+      { q: 'How can the card, its children and the dot share one timeline?', a: 'The step element declares view-timeline: --step block. A named view timeline is visible to the element\'s descendants, so anything inside the step, including pseudo-elements like the dot\'s tick, can use animation-timeline: --step and pick its own range.' },
+      { q: 'Why does the tick stay after a step has passed?', a: 'Animations driven by a view timeline respect animation-fill-mode. With both, the dot keeps its end state (lit, ticked) after its range has passed and its start state (empty) before the range starts. Scrolling back moves the timeline backwards, so the tick comes off again.' },
+      { q: 'How does the rail fill stay in line with the middle of the screen?', a: 'The rail uses the track\'s view timeline with animation-range: cover 50vh cover calc(100% - 50vh). That range starts when the track\'s top reaches the middle of the viewport and ends when its bottom does, so the fill grows exactly as fast as the middle of the screen moves down the list.' },
+      { q: 'What happens in browsers without scroll-driven animations?', a: 'All the timelines and animations sit inside @supports (animation-timeline: view()) and @media (prefers-reduced-motion: no-preference). Without support, or with reduced motion, the base CSS shows the finished timeline: every card visible, dots lit and ticked and the rail full.' },
     ],
     aiPrompt: {
-      paragraph: `You don't have to hand-tune per-row animation ranges from scratch. Paste this snippet's HTML, CSS, and JS into an AI coding assistant like Claude and ask it to explain exactly why varying animation-range per item produces a staggered feel even though every row's view timeline is completely independent, and how this differs from a traditional JavaScript animation-delay: index * ms stagger. The same assistant is useful for extending the effect: ask it to generate the animation-range variation programmatically using a CSS custom property and calc() so a long, dynamically-rendered list doesn't need per-item nth-child rules, or combine the stagger with a subtle per-item hue shift. Treat the code less like a finished artifact and more like a starting point for a conversation.`,
-      prompt: `Build a vertical list where each row fades and slides in independently as it enters the viewport, reading as a deliberate stagger, using only native CSS animation-timeline: view() — no JavaScript index-based delay calculation, no IntersectionObserver.
+      paragraph: `You do not need an animation library to understand this timeline. Paste this snippet's HTML and CSS into an AI assistant like Claude and ask it how the named view timeline lets the card, its children and the dot share one progress value, how the cover ranges place the glow at the middle of the screen, or why the rail range uses 50vh offsets. It can also help you extend it: add a sticky "Step 3 of 6" counter that changes with the scroll, give the active card a coloured left border, add images to some steps, or switch it to a horizontal timeline.`,
+      prompt: `Build a scroll-driven process timeline in plain HTML and CSS only (no JavaScript), using CSS scroll-driven animations.
 
 Requirements:
-- A vertical list of at least six row elements, each containing an index label and a heading/description.
-- Every row must declare its own view-timeline-name (rows can share the same custom-ident name since each gets an independent timeline instance) and view-timeline-axis: block, then reference that timeline via animation-timeline on a single shared @keyframes animation (fading in from opacity 0 and a downward translateY offset, to opacity 1 and translateY(0)) applied identically to every row.
-- Instead of varying the keyframes or adding a JavaScript-computed animation-delay per row, give each row a slightly different animation-range (varying the entry and cover percentages by a few percentage points per item) so the reveal timing itself differs subtly row to row, producing a staggered feel purely from the CSS range values.
-- Set the animation's fill mode to both so rows correctly reverse their reveal when scrolled back out of view and re-play it when scrolled back in.
-- Add an @supports not (animation-timeline: view()) fallback that removes the animation entirely so rows render fully visible and unmoved in unsupported browsers instead of stuck invisible.
-- Keep any JavaScript limited to a feature-support check (CSS.supports('animation-timeline: view()')) logged to the console — it must not compute or apply any per-item delay itself.`,
+- An intro, a list of six steps on a vertical rail, and an outro with a button. Each step has a dot on the rail and a card with an icon and step number, a title, a short text and tag chips.
+- Desktop: each step is a three-column grid (card, rail, empty) and even steps put the card on the right. Phones: the rail on the left and every card to its right.
+- Base CSS is the finished state (cards visible, dots lit with a tick, rail full). Put all timelines and animations inside @media (prefers-reduced-motion: no-preference) and @supports (animation-timeline: view()).
+- Each step declares view-timeline: --step block. The card animates in over entry 0% entry 90% (slide from its own side using a --from-x variable, rise, scale up, unblur) and has a focus glow over cover 25% cover 75% that peaks at 50%.
+- The card's four children use one fade-and-rise keyframe on the same --step timeline with ranges entry 15-65%, 25-75%, 35-85% and 45-100%, which creates the stagger.
+- The dot lights up over cover 44% cover 52% and its ::after tick appears over cover 48% cover 54%, using fill-mode both so passed steps stay ticked and untick when scrolling back.
+- The list wrapper declares view-timeline: --track block, and the rail fill scales from 0 to 1 over cover 50vh cover calc(100% - 50vh), so its tip stays at the middle of the screen.`,
     },
   },
 };
