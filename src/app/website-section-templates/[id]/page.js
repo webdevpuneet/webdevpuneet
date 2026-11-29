@@ -75,9 +75,7 @@ export default async function WebsiteSectionTemplatePage({ params }) {
   // Sections whose effect runs on scroll get a Refresh button in the editor instead of Play (see SCROLL_FX in SectionTemplates/index.js)
   const SCROLL_DRIVEN = (t.behaviors || []).some(b => ['hscroll', 'story', 'stack', 'drawpath', 'ring', 'htimeline', 'kenburns'].includes(b));
   const sections = [
-    // Extend with AI leads the page, above Features (supporters only while LOCK_TEMPLATE_AI is on)
-    ...(seo.aiPrompt ? [{ type: 'aiPrompt', label: 'Extend with AI', heading: 'Take This Section Further With AI', paragraph: seo.aiPrompt.paragraph, prompt: seo.aiPrompt.prompt, patreonOnly: LOCK_TEMPLATE_AI }] : []),
-    { type: 'features', label: "What's included", heading: 'Features', items: seo.features },
+    // About this section leads the page (moved above Extend with AI, 2026-11-29)
     {
       type: 'text',
       label: 'About this section',
@@ -93,6 +91,9 @@ export default async function WebsiteSectionTemplatePage({ params }) {
         </div>
       ),
     },
+    // Extend with AI comes next, above Features (supporters only while LOCK_TEMPLATE_AI is on)
+    ...(seo.aiPrompt ? [{ type: 'aiPrompt', label: 'Extend with AI', heading: 'Take This Section Further With AI', paragraph: seo.aiPrompt.paragraph, prompt: seo.aiPrompt.prompt, patreonOnly: LOCK_TEMPLATE_AI }] : []),
+    { type: 'features', label: "What's included", heading: 'Features', items: seo.features },
     // Optional live demo: a UI snippet that shows this section working on an example page (t.liveExample = { snippet, name, text })
     ...(t.liveExample ? [{
       type: 'text',

@@ -77,9 +77,7 @@ export default async function EmailTemplatePage({ params }) {
 
   const emailAi = emailAiPrompt(t);
   const sections = [
-    // Extend with AI leads the page, above Features (supporters only while LOCK_TEMPLATE_AI is on)
-    { type: 'aiPrompt', label: 'Extend with AI', heading: 'Take This Email Further With AI', paragraph: emailAi.paragraph, prompt: emailAi.prompt, patreonOnly: LOCK_TEMPLATE_AI },
-    { type: 'features', label: "What's included", heading: 'Features', items: seo.features },
+    // About this template leads the page (moved above Extend with AI, 2026-11-29)
     {
       type: 'text',
       label: 'About this template',
@@ -95,6 +93,9 @@ export default async function EmailTemplatePage({ params }) {
         </div>
       ),
     },
+    // Extend with AI comes next, above Features (supporters only while LOCK_TEMPLATE_AI is on)
+    { type: 'aiPrompt', label: 'Extend with AI', heading: 'Take This Email Further With AI', paragraph: emailAi.paragraph, prompt: emailAi.prompt, patreonOnly: LOCK_TEMPLATE_AI },
+    { type: 'features', label: "What's included", heading: 'Features', items: seo.features },
     { type: 'cards', label: 'Why use it', heading: `Why Use the ${t.name} Template`, columns: 3, items: seo.why },
     { type: 'cards', label: 'How it’s different', heading: 'How It’s Different From Other Free Email Templates', columns: 3, items: EMAIL_DIFFERENT },
     {

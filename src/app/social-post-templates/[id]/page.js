@@ -84,9 +84,7 @@ export default async function SocialPostTemplatePage({ params }) {
 
   const socialAi = seo.aiPrompt || SOCIAL_EXTRA_PROMPTS[t.id];
   const sections = [
-    // Extend with AI leads the page, above Features (supporters only while LOCK_TEMPLATE_AI is on)
-    ...(socialAi ? [{ type: 'aiPrompt', label: 'Extend with AI', heading: 'Take This Post Further With AI', paragraph: socialAi.paragraph, prompt: socialAi.prompt, patreonOnly: LOCK_TEMPLATE_AI }] : []),
-    { type: 'features', label: "What's included", heading: 'Features', items: seo.features },
+    // About this template leads the page (moved above Extend with AI, 2026-11-29)
     {
       type: 'text',
       label: 'About this template',
@@ -102,6 +100,9 @@ export default async function SocialPostTemplatePage({ params }) {
         </div>
       ),
     },
+    // Extend with AI comes next, above Features (supporters only while LOCK_TEMPLATE_AI is on)
+    ...(socialAi ? [{ type: 'aiPrompt', label: 'Extend with AI', heading: 'Take This Post Further With AI', paragraph: socialAi.paragraph, prompt: socialAi.prompt, patreonOnly: LOCK_TEMPLATE_AI }] : []),
+    { type: 'features', label: "What's included", heading: 'Features', items: seo.features },
     { type: 'cards', label: 'Why use it', heading: `Why Use the ${t.name} Template`, columns: 3, items: TEMPLATE_WHY[t.id] },
     { type: 'cards', label: 'How it’s different', heading: 'How It’s Different From Canva-Style Templates', columns: 3, items: TEMPLATE_DIFFERENT },
     {

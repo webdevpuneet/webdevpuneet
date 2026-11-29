@@ -84,10 +84,7 @@ export default async function WebsiteTemplatePage({ params }) {
   const ai = websiteAiPrompt(t, { theme, fontNames: fonts, pages });
   const extras = addedSectionsOf(t);
   const SECTIONS = [
-    // Extend with AI leads the page, above Features (supporters only while LOCK_TEMPLATE_AI is on)
-    { type: 'aiPrompt', label: 'Extend with AI', heading: 'Take This Template Further With AI', paragraph: ai.paragraph, prompt: ai.prompt, patreonOnly: LOCK_TEMPLATE_AI },
-    ...(multi ? [{ type: 'features', label: 'Multi-page version', heading: `Pages in the ${pages.length}-Page ${t.name} Template`, items: pages.map(pg => `${pg.name} (${pg.file}): ${pg.n} sections${pg.file === 'index.html' ? ', the home page' : ''}`) }] : []),
-    { type: 'features', label: "What's included", heading: `Sections in the ${t.name} Template`, items: parts.map(p => `${p.name}: ${p.description.split('. ')[0].replace(/\.$/, '')}`) },
+    // About this template leads the page (moved above Extend with AI, 2026-11-29)
     {
       type: 'text',
       label: 'About this template',
@@ -99,6 +96,10 @@ ${multi ? `Use it as one scrolling page, or as a ${pages.length}-page website ($
 
 The template ships with a ${fonts[0]} and ${fonts[1]} font pairing and a colour theme suited to ${nameLower} websites; switch to any Google Font, upload your own, or apply your brand kit in one click.`,
     },
+    // Extend with AI comes next, above Features (supporters only while LOCK_TEMPLATE_AI is on)
+    { type: 'aiPrompt', label: 'Extend with AI', heading: 'Take This Template Further With AI', paragraph: ai.paragraph, prompt: ai.prompt, patreonOnly: LOCK_TEMPLATE_AI },
+    ...(multi ? [{ type: 'features', label: 'Multi-page version', heading: `Pages in the ${pages.length}-Page ${t.name} Template`, items: pages.map(pg => `${pg.name} (${pg.file}): ${pg.n} sections${pg.file === 'index.html' ? ', the home page' : ''}`) }] : []),
+    { type: 'features', label: "What's included", heading: `Sections in the ${t.name} Template`, items: parts.map(p => `${p.name}: ${p.description.split('. ')[0].replace(/\.$/, '')}`) },
     // Widgets and sections added to the template later (back to top, accessibility toolbar, timeline ...), each linked to its own page
     ...(extras.length ? [{
       type: 'text',
