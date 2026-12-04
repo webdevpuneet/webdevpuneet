@@ -1,155 +1,459 @@
 const scrollSeismographNeedleDraw = {
   id: 'scroll-seismograph-needle-draw',
   title: 'Scroll Seismograph Needle Draw',
-  lastmod: '2026-09-16',
+  lastmod: '2026-12-04',
   category: 'scroll',
   cdnUrls: [
     'https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js',
     'https://cdn.jsdelivr.net/npm/gsap@3/dist/ScrollTrigger.min.js',
   ],
-  html: `<div class="hint">Scroll ↓ to record the tremor</div>
-<section class="seismo-stage">
-  <div class="recorder">
-    <div class="readout">MAGNITUDE <span id="mag">0.0</span></div>
-    <svg viewBox="0 0 800 200" class="paper">
-      <line x1="0" y1="100" x2="800" y2="100" class="baseline" />
-      <path id="wave" class="wave"
-        d="M0,100 L40,100 L60,95 L80,105 L100,100 L140,100 L160,92 L180,108 L200,100
-           L240,100 L255,60 L270,140 L285,40 L300,150 L315,60 L330,110 L345,100
-           L380,100 L400,98 L420,102 L440,100 L480,100 L500,96 L520,104 L540,100
-           L580,100 L600,100 L800,100" />
-      <circle id="pen" class="pen" r="5" cy="100" cx="0" />
-    </svg>
+  html: `<section class="stage" id="stage">
+  <div class="station" id="station">
+    <header class="top">
+      <div>
+        <p class="kicker"><i id="lamp"></i>Station KV-04 · vertical channel</p>
+        <h1 id="phaseName">Quiet ground</h1>
+        <p class="note" id="phaseNote">Only wind, traffic and distant surf.</p>
+      </div>
+      <dl class="meters">
+        <div><dt>Time</dt><dd id="clock">03:14:00</dd></div>
+        <div><dt>Ground motion</dt><dd><span id="motion">0.0</span><small>mm</small></dd></div>
+        <div class="mag"><dt>Magnitude</dt><dd id="mag">—</dd></div>
+      </dl>
+    </header>
+
+    <div class="drum">
+      <canvas id="paper" role="img" aria-label="Seismograph trace drawn by scrolling"></canvas>
+    </div>
+
+    <div class="overview" id="overview" role="slider" tabindex="0" aria-label="Position in the recording" aria-valuemin="0" aria-valuemax="120" aria-valuenow="0">
+      <canvas id="mini"></canvas>
+      <div class="head" id="playhead"></div>
+    </div>
+
+    <footer class="bottom">
+      <nav class="phases" id="phases" aria-label="Jump to a phase"></nav>
+      <span class="hint">Scroll to feed the paper</span>
+    </footer>
   </div>
 </section>
-<div class="spacer"></div>`,
+<div class="outro"><p>Recording complete</p><span>Scroll up to rewind the drum</span></div>`,
   css: `* { box-sizing: border-box; }
-body { margin: 0; font-family: 'Courier New', monospace; background: #2b2620; color: #e8ddc8; }
-.hint { position: sticky; top: 12px; text-align: center; font-size: 13px; letter-spacing: 0.05em; color: #c9a24a; z-index: 5; padding: 10px; }
-.seismo-stage { height: 100vh; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 40%, #3a332a 0%, #201c17 75%); }
-.spacer { height: 220vh; }
+body { margin: 0; background: #14110d; color: #efe4cc; font-family: 'Courier New', Courier, monospace; }
 
-.recorder { width: min(92vw, 820px); background: #e8ddc8; border-radius: 6px; padding: 24px 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); border: 1px solid #c9b98a; }
-.readout { font-size: 13px; letter-spacing: 0.1em; color: #7a1f1f; margin-bottom: 12px; font-weight: 700; }
-.paper { width: 100%; height: auto; background:
-    repeating-linear-gradient(0deg, transparent 0 19px, rgba(122,31,31,0.12) 19px 20px),
-    #f4ecd8;
-  border-radius: 2px;
+.stage { height: 100vh; min-height: 440px; display: flex; align-items: center; justify-content: center; padding: 14px; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, #3b3024 0%, #181410 70%); }
+.station { width: min(100%, 980px); padding: clamp(12px, 2.4vw, 24px); border-radius: 16px; background: linear-gradient(160deg, #2e261d, #1b1611); border: 1px solid rgba(214,170,98,0.28); box-shadow: 0 30px 70px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,235,200,0.08); }
+
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px 24px; margin-bottom: 14px; }
+.kicker { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: #c9a465; }
+.kicker i { width: 9px; height: 9px; border-radius: 50%; background: #5fbf77; box-shadow: 0 0 10px #5fbf77; transition: background 0.2s, box-shadow 0.2s; }
+.kicker i.alarm { background: #ff5a43; box-shadow: 0 0 14px #ff5a43; }
+.top h1 { margin: 0; font: 400 clamp(22px, 4vw, 34px)/1.1 Georgia, 'Times New Roman', serif; }
+.note { margin: 6px 0 0; font-size: 13px; color: #b7a98d; }
+.meters { display: flex; gap: 8px; margin: 0; }
+.meters div { min-width: 104px; padding: 8px 12px; border-radius: 8px; background: #0f0c09; border: 1px solid rgba(214,170,98,0.18); }
+.meters dt { font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: #8f8169; }
+.meters dd { margin: 4px 0 0; font-size: 20px; font-weight: 700; color: #ffd48a; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.meters small { margin-left: 3px; font-size: 11px; color: #8f8169; }
+.meters .mag dd { color: #ff7a5c; }
+
+.drum { position: relative; height: clamp(170px, 42vh, 360px); border-radius: 8px; overflow: hidden; background: #f3ead4; box-shadow: 0 0 0 5px #0f0c09, 0 0 0 6px rgba(214,170,98,0.35); }
+.drum canvas { display: block; width: 100%; height: 100%; }
+.drum::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(60,35,10,0.35), transparent 9%, transparent 91%, rgba(60,35,10,0.35)), linear-gradient(rgba(60,35,10,0.18), transparent 14%, transparent 86%, rgba(60,35,10,0.22)); }
+
+.overview { position: relative; height: 46px; margin-top: 16px; border-radius: 6px; background: #0f0c09; cursor: pointer; touch-action: none; }
+.overview canvas { display: block; width: 100%; height: 100%; }
+.overview .head { position: absolute; top: -3px; bottom: -3px; left: 0; width: 2px; margin-left: -1px; background: #ffd48a; box-shadow: 0 0 10px #ffd48a; pointer-events: none; }
+
+.bottom { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; }
+.phases { display: flex; flex-wrap: wrap; gap: 6px; }
+.phases button { padding: 6px 10px; font: 700 11px 'Courier New', monospace; letter-spacing: 0.08em; color: #b7a98d; background: transparent; border: 1px solid rgba(214,170,98,0.25); border-radius: 99px; cursor: pointer; }
+.phases button.on { color: #1b1611; background: #ffd48a; border-color: #ffd48a; }
+.phases button:focus-visible, .overview:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.hint { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #8f8169; }
+
+.outro { height: 70vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.outro p { margin: 0; font: italic 30px Georgia, serif; }
+.outro span { font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: #c9a465; }
+
+@media (max-width: 620px) {
+  .meters { width: 100%; }
+  .meters div { flex: 1; min-width: 0; padding: 7px 8px; }
+  .meters dd { font-size: 16px; }
+  .hint { display: none; }
 }
-.baseline { stroke: rgba(122,31,31,0.2); stroke-width: 1; }
-.wave { fill: none; stroke: #7a1f1f; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-.pen { fill: #1c1c1c; stroke: #f4ecd8; stroke-width: 1.5; }`,
+@media (max-height: 560px) { .note, .bottom { display: none; } .overview { height: 30px; } .drum { height: 36vh; min-height: 130px; } }`,
   js: `gsap.registerPlugin(ScrollTrigger);
 
-var wave = document.getElementById('wave');
-var pen = document.getElementById('pen');
-var magEl = document.getElementById('mag');
-var len = wave.getTotalLength();
+var LENGTH = 120;   // seconds of recording
+var SPAN = 34;      // seconds of paper visible behind the pen
+var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-wave.style.strokeDasharray = len;
-wave.style.strokeDashoffset = len;
+// start second, button label, heading, description
+var phases = [
+  [0, 'Quiet', 'Quiet ground', 'Only wind, traffic and distant surf.'],
+  [18, 'Foreshock', 'A small foreshock', 'A brief shiver that most people would not notice.'],
+  [40, 'P wave', 'P wave arrives', 'The fastest wave: quick pushes and pulls through the rock.'],
+  [55, 'S wave', 'S wave hits', 'Slower side-to-side shearing with far bigger swings.'],
+  [66, 'Surface', 'Surface waves', 'Long rolling motion along the ground, the most damaging part.'],
+  [84, 'Coda', 'Coda', 'Scattered echoes fade as the energy spreads out.'],
+  [100, 'Aftershock', 'Aftershock', 'The fault settles with a second, weaker jolt.']
+];
 
-var state = { d: 0 };
-
-function update(d) {
-  wave.style.strokeDashoffset = len - d * len;
-  var point = wave.getPointAtLength(d * len);
-  pen.setAttribute('cx', point.x);
-  pen.setAttribute('cy', point.y);
-  var mag = 1.5 + Math.abs(Math.sin(d * 18)) * (d > 0.28 && d < 0.42 ? 7.5 : 1.5);
-  magEl.textContent = mag.toFixed(1);
+// One burst of energy: climbs for "rise" seconds, then dies away
+function burst(t, start, size, rise, decay) {
+  var d = t - start;
+  if (d < 0) return 0;
+  return d < rise ? size * d / rise : size * Math.exp(-(d - rise) / decay);
 }
 
-gsap.timeline({
-  scrollTrigger: {
-    trigger: '.seismo-stage',
-    start: 'top top',
-    end: '+=220%',
-    scrub: 0.4,
-    pin: true,
-  },
-}).to(state, {
-  d: 1,
-  ease: 'none',
-  duration: 1,
-  onUpdate: function () { update(state.d); },
+function envelope(t) {
+  return Math.min(1,
+    0.022 +
+    burst(t, 18, 0.13, 1.2, 2.5) +
+    burst(t, 40, 0.24, 0.8, 14) +
+    burst(t, 55, 0.66, 2, 9) +
+    burst(t, 66, 0.72, 4, 13) +
+    burst(t, 100, 0.36, 0.8, 5));
+}
+
+// Ground motion from -1 to 1. No randomness, so rewinding redraws the same line
+function motion(t) {
+  var slow = t > 66 && t < 96 ? 0.55 : 1.25;
+  var v = 0.55 * Math.sin(6.283 * slow * t) +
+          0.34 * Math.sin(6.283 * 2.7 * t + 1.7) +
+          0.27 * Math.sin(6.283 * 0.83 * t + 2 * Math.sin(1.9 * t)) +
+          0.16 * Math.sin(6.283 * 4.3 * t + 0.4);
+  return Math.max(-1, Math.min(1, v * envelope(t)));
+}
+
+var stage = document.getElementById('stage');
+var station = document.getElementById('station');
+var paper = document.getElementById('paper');
+var mini = document.getElementById('mini');
+var overview = document.getElementById('overview');
+var phaseBox = document.getElementById('phases');
+var ctx = paper.getContext('2d');
+var now = 0;
+var active = -1;
+var W = 0;
+var H = 0;
+var st;
+
+function size(canvas) {
+  var ratio = Math.min(window.devicePixelRatio || 1, 2);
+  var w = canvas.clientWidth;
+  var h = canvas.clientHeight;
+  canvas.width = w * ratio;
+  canvas.height = h * ratio;
+  canvas.getContext('2d').setTransform(ratio, 0, 0, ratio, 0, 0);
+  return [w, h];
+}
+
+function line(c, x1, y1, x2, y2, color, width) {
+  c.beginPath();
+  c.moveTo(x1, y1);
+  c.lineTo(x2, y2);
+  c.strokeStyle = color;
+  c.lineWidth = width;
+  c.stroke();
+}
+
+function draw() {
+  var penX = W * 0.8;
+  var mid = H / 2;
+  var amp = H * 0.44;
+  var px = penX / SPAN; // pixels per second
+  var i, x, s, y;
+  ctx.clearRect(0, 0, W, H);
+
+  // Printed grid travels with the paper
+  for (y = mid % 18; y < H; y += 18) line(ctx, 0, y, W, y, 'rgba(150,60,40,0.13)', 1);
+  for (s = Math.floor(now - SPAN); s <= now + SPAN * 0.3; s++) {
+    x = penX - (now - s) * px;
+    var major = s % 5 === 0;
+    line(ctx, x, 0, x, H, major ? 'rgba(150,60,40,0.28)' : 'rgba(150,60,40,0.09)', 1);
+    if (major && s >= 0 && s <= LENGTH) {
+      ctx.fillStyle = 'rgba(90,50,30,0.6)';
+      ctx.font = '10px Courier New, monospace';
+      ctx.fillText(s + 's', x + 3, H - 7);
+    }
+  }
+
+  // Pencilled phase marks appear once the pen has passed them
+  for (i = 1; i < phases.length; i++) {
+    if (phases[i][0] > now) continue;
+    x = penX - (now - phases[i][0]) * px;
+    ctx.setLineDash([4, 4]);
+    line(ctx, x, 0, x, H, 'rgba(30,70,110,0.65)', 1.2);
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#1e466e';
+    ctx.font = '700 11px Courier New, monospace';
+    ctx.fillText(phases[i][1].toUpperCase(), x + 5, 15 + (i % 2) * 13);
+  }
+
+  // Ink
+  ctx.beginPath();
+  for (x = 0; x <= penX; x += 0.7) {
+    y = mid - motion(now - (penX - x) / px) * amp;
+    if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  var tipY = mid - motion(now) * amp;
+  ctx.lineTo(penX, tipY);
+  ctx.strokeStyle = '#8e1f16';
+  ctx.lineWidth = 1.5;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  // Pen arm swinging from a pivot on the right
+  var pivotX = W - 14;
+  ctx.save();
+  ctx.shadowColor = 'rgba(40,20,5,0.35)';
+  ctx.shadowBlur = 6;
+  ctx.shadowOffsetY = 6;
+  line(ctx, pivotX, mid, penX, tipY, '#4a3b28', 3);
+  ctx.beginPath();
+  ctx.arc(pivotX, mid, 9, 0, 6.283);
+  ctx.fillStyle = '#b8914e';
+  ctx.fill();
+  ctx.restore();
+  ctx.beginPath();
+  ctx.arc(penX, tipY, 4.5, 0, 6.283);
+  ctx.fillStyle = '#8e1f16';
+  ctx.fill();
+}
+
+// The whole recording in miniature
+function drawMini() {
+  var dim = size(mini);
+  var c = mini.getContext('2d');
+  for (var x = 0; x < dim[0]; x++) {
+    var t = x / dim[0] * LENGTH;
+    var h = Math.max(1, envelope(t) * dim[1] * 0.85 * (0.7 + 0.3 * Math.abs(Math.sin(x * 1.7))));
+    c.fillStyle = envelope(t) > 0.5 ? '#ff7a5c' : '#c9a465';
+    c.fillRect(x, (dim[1] - h) / 2, 1, h);
+  }
+}
+
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+function update(t) {
+  now = t;
+  var i = 0;
+  while (i < phases.length - 1 && t >= phases[i + 1][0]) i++;
+  if (i !== active) {
+    active = i;
+    document.getElementById('phaseName').textContent = phases[i][2];
+    document.getElementById('phaseNote').textContent = phases[i][3];
+    Array.prototype.forEach.call(phaseBox.children, function (b, n) { b.classList.toggle('on', n === i); });
+  }
+
+  // Strongest swing over the last second, and the biggest seen so far
+  var local = 0, peak = 0, s;
+  for (s = Math.max(0, t - 1); s <= t; s += 0.05) local = Math.max(local, Math.abs(motion(s)));
+  for (s = 0; s <= t; s += 0.25) peak = Math.max(peak, envelope(s));
+
+  var sec = Math.floor(t);
+  document.getElementById('clock').textContent = '03:' + pad(14 + Math.floor(sec / 60)) + ':' + pad(sec % 60);
+  document.getElementById('motion').textContent = (local * 48).toFixed(1);
+  // Illustrative scale: logarithmic like real magnitudes, held at the largest swing
+  document.getElementById('mag').textContent = peak < 0.05 ? '—' : (6.4 + Math.log(peak) / Math.LN10 * 2.6).toFixed(1);
+  document.getElementById('lamp').classList.toggle('alarm', envelope(t) > 0.18);
+  document.getElementById('playhead').style.left = t / LENGTH * 100 + '%';
+  overview.setAttribute('aria-valuenow', sec);
+  draw();
+}
+
+function resize() {
+  var dim = size(paper);
+  W = dim[0];
+  H = dim[1];
+  drawMini();
+  draw();
+}
+
+function seek(t, smooth) {
+  t = Math.max(0, Math.min(LENGTH, t));
+  window.scrollTo({ top: st.start + (st.end - st.start) * t / LENGTH, behavior: smooth && !calm ? 'smooth' : 'auto' });
+}
+
+phases.forEach(function (p, i) {
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = p[1];
+  // Land a few seconds into the phase so its shape is already on the paper
+  b.addEventListener('click', function () { seek(i ? p[0] + 7 : 0, true); });
+  phaseBox.appendChild(b);
 });
 
+var state = { t: 0 };
+var tween = gsap.to(state, {
+  t: LENGTH,
+  ease: 'none',
+  onUpdate: function () {
+    var before = now;
+    update(state.t);
+    // The cabinet rattles only while the paper moves through strong shaking
+    var force = envelope(now) * Math.min(1, Math.abs(now - before) * 3);
+    if (!calm && force > 0.15) {
+      gsap.fromTo(station,
+        { x: (Math.random() - 0.5) * force * 14, y: (Math.random() - 0.5) * force * 9 },
+        { x: 0, y: 0, duration: 0.25, overwrite: true });
+    }
+  },
+  scrollTrigger: { trigger: stage, start: 'top top', end: '+=420%', pin: true, scrub: calm ? true : 0.4 }
+});
+st = tween.scrollTrigger;
+
+function fromPointer(e) {
+  var r = overview.getBoundingClientRect();
+  seek((e.clientX - r.left) / r.width * LENGTH, false);
+}
+var dragging = false;
+overview.addEventListener('pointerdown', function (e) {
+  dragging = true;
+  overview.setPointerCapture(e.pointerId);
+  fromPointer(e);
+});
+overview.addEventListener('pointermove', function (e) { if (dragging) fromPointer(e); });
+overview.addEventListener('pointerup', function () { dragging = false; });
+overview.addEventListener('pointercancel', function () { dragging = false; });
+overview.addEventListener('keydown', function (e) {
+  var move = e.key === 'ArrowRight' ? 3 : e.key === 'ArrowLeft' ? -3 : 0;
+  if (!move) return;
+  e.preventDefault();
+  seek(now + move, false);
+});
+
+window.addEventListener('resize', resize);
+resize();
 update(0);`,
   seo: {
-    title: 'Scroll Seismograph Needle Draw — Free HTML CSS JS Snippet',
-    description: 'A seismograph paper strip draws its jagged waveform left-to-right as you scroll via stroke-dashoffset, with a pen needle tracing the live endpoint and a scripted amplitude spike.',
+    title: 'Scroll Seismograph Animation: GSAP and Canvas Snippet',
+    description: 'Scroll to feed paper under a swinging pen: a canvas seismograph with P, S and surface waves, live readouts and a scrubbable overview. Free HTML, CSS and JS.',
     about: {
-      title: 'Scroll Seismograph Needle Draw — stroke-dashoffset Reveal, getPointAtLength Needle & Scrubbed Amplitude',
-      description: `A seismograph-style recorder where a jagged waveform draws itself across aged paper as you scroll, complete with a pen needle that visibly traces the line's live end point and a scripted "earthquake" moment where the amplitude spikes dramatically. Pair with [Scroll SVG Path Draw](/ui-snippets/scroll-svg-path-draw/) for the underlying line-draw technique on its own, or [Scroll Progress](/ui-snippets/scroll-progress/) for a simpler linear scrub indicator.
+      title: 'Scroll-Driven Seismograph With Moving Paper, Pen Arm and Earthquake Phases',
+      description: `Scrolling runs a two-minute earthquake recording through a drum-style seismograph. The paper and its grid move left under a pen arm that swings from a pivot, the record passes through quiet ground, a foreshock, P wave, S wave, surface waves, coda and an aftershock, and the heading explains each phase as it arrives. For the simpler SVG line-drawing technique see [Scroll SVG Path Draw](/ui-snippets/scroll-svg-path-draw/), or [Scroll Progress](/ui-snippets/scroll-progress/) for a basic scroll indicator.
 
-**The waveform is one hand-authored SVG path**
+**One number drives everything**
 
-\`#wave\` is a single \`<path>\` built from a long sequence of \`L\` (line-to) commands whose y-values wobble gently near the baseline for most of the strip, then swing dramatically between y=40 and y=150 for a short stretch in the middle — that scripted spike is baked directly into the path data, not computed at runtime.
+A single GSAP tween moves a time value from 0 to 120 seconds while ScrollTrigger pins the section. Every update redraws the canvas for that moment, so the trace, grid, phase marks, clock, meters and overview playhead cannot drift apart. Scrolling up rewinds all of them.
 
-**Revealing it with stroke-dashoffset**
+**A waveform built from bursts of energy**
 
-On load, \`wave.getTotalLength()\` is read once, and both \`stroke-dasharray\` and \`stroke-dashoffset\` are set to that length — this hides the entire line behind one giant dash gap. A scrubbed tween animates a plain \`{ d: 0 }\` object from 0 to 1, and on every \`onUpdate\`, \`strokeDashoffset\` is set to \`len - d * len\`, progressively revealing the path from its start. This is the standard SVG "line draw" technique, driven here by scroll instead of time.
+The signal is calculated, not typed in as path data. An envelope adds several bursts, each with a start time, size, rise and decay, and that envelope scales a mix of sine waves. Surface waves use a lower frequency so they look long and rolling. There is no random number in the signal, so rewinding draws exactly the same line.
 
-**The pen needle follows the live endpoint**
+**Fixed pen, moving paper**
 
-The same \`d\` value that drives the dash-offset reveal also feeds \`wave.getPointAtLength(d * len)\` — the exact coordinate the drawn line has just reached. A small circle (\`#pen\`) is positioned there on every update, so it always sits exactly at the tip of the currently-drawn ink, like a real seismograph pen.
+The pen tip stays at 80% of the drum width and only moves up and down. Each pixel to its left is an earlier moment, so the canvas samples the signal backwards from the current time. The canvas is sized for the device pixel ratio to keep the ink sharp.
 
-**A magnitude readout reacting to the same progress value**
+**Overview, jumps and shake**
 
-The \`MAGNITUDE\` number is computed from \`d\` with a formula that stays low most of the time but multiplies up sharply while \`d\` is between 0.28 and 0.42 — the same window where the path data itself has its big spike — so the numeric readout and the visual spike always line up.
+The strip under the drum shows the whole recording. Click or drag it, use the arrow keys, or press a phase button to scroll to that moment. The cabinet rattles slightly while you move through strong shaking, and that effect, along with scrub smoothing and smooth jumps, is off when reduced motion is requested.
 
-**Why pin: true**
-
-The recorder is a fixed instrument the viewer watches record a tremor; pinning it for \`end: '+=220%'\` of scroll keeps that "instrument" on screen for the whole drawing sequence, and because the reveal is entirely dash-offset and progress-driven, scrolling back up erases the line and walks the pen back to the start exactly in reverse.`,
+The magnitude and millimetre figures are illustrative. They are not a real seismological calculation or real station data.`,
     },
     howToUse: {
       type: 'steps',
       items: [
-        { title: 'Scroll through the recording', text: 'Scroll down slowly — the waveform draws itself left to right, the pen needle traces its tip, and the magnitude readout spikes sharply during the scripted tremor.' },
-        { title: 'Scroll back up', text: 'The line erases itself and the pen retreats back toward the start, confirming full reversibility.' },
-        { title: 'Reshape the waveform', text: 'Edit the "d" attribute on #wave in the HTML panel — add more L commands with varying y-values to change the wobble pattern or spike shape.' },
-        { title: 'Move the earthquake moment', text: 'Change the d > 0.28 && d < 0.42 range in the JS panel\'s magnitude formula to shift when the readout spike occurs.' },
-        { title: 'Adjust drawing speed', text: 'Increase or decrease end: "+=220%" on the ScrollTrigger to spread the draw across more or less scroll distance.' },
-        { title: 'Export in your format', text: 'Click "HTML" for a standalone file, "JSX" for React, or "Tailwind" for a React + Tailwind version.' },
+        {
+          title: 'Scroll to feed the paper',
+          text: 'The trace is drawn under the pen, phase marks are pencilled onto the paper and the heading, clock and meters follow.',
+        },
+        {
+          title: 'Jump around the record',
+          text: 'Click or drag the overview strip, use the arrow keys on it, or press a phase button.',
+        },
+        {
+          title: 'Shape your own quake',
+          text: 'Edit the burst() lines in envelope(). Each takes a start time, size, rise time and decay time.',
+        },
+        {
+          title: 'Rename the phases',
+          text: 'Change the phases array to set start times, button labels, headings and descriptions.',
+        },
+        {
+          title: 'Change the pace',
+          text: 'Adjust end: "+=420%" for more or less scrolling, or SPAN to show more or fewer seconds of paper.',
+        },
+        {
+          title: 'Export in your format',
+          text: 'Click "HTML" for a standalone file, "JSX" for React, or "Tailwind" for a React and Tailwind version.',
+        },
       ],
     },
     features: [
-      'Classic stroke-dasharray/stroke-dashoffset line-draw technique driven by scroll, not time',
-      'Pen needle computed live via getPointAtLength at the path\'s current drawn endpoint',
-      'Scripted amplitude spike baked into the path data for a dramatic "earthquake" moment',
-      'Magnitude readout formula synced to the same progress value driving the visual spike',
-      'pin: true keeps the recorder fixed on screen for the full scrubbed drawing sequence',
-      'Fully reversible — scrolling up erases the waveform and retracts the pen in sync',
-      'Aged-paper aesthetic: horizontal ruled lines, red ink stroke, dark wood-toned frame',
-      'Single scrubbed tween on a plain {d:0} object drives dash-offset, pen position, and readout together',
+      'Paper and grid move under a fixed pen on a pivoting arm',
+      'Seven phases from quiet ground to aftershock, each with a short explanation',
+      'Live clock, ground motion and illustrative magnitude readouts',
+      'Overview of the full recording that you can click, drag or arrow through',
+      'Phase buttons that jump to each part of the quake',
+      'Repeatable calculated signal, so rewinding matches exactly',
+      'Sharp canvas drawing on high-density screens',
+      'Cabinet shake that is disabled for reduced motion',
     ],
     useCases: [
-      { icon: 'DASH',   title: 'Data/analytics dashboard reveal', desc: 'Reuse the dash-offset draw + live-endpoint marker pattern for any chart or gauge that should "record itself" as a dashboard section scrolls into view.' },
-      { icon: 'STAR',   title: 'Dramatic narrative milestone moment', desc: 'Repurpose the scripted amplitude spike as a way to visually punctuate a specific scroll-triggered story beat, like a "crisis" or "breakthrough" moment.' },
-      { icon: 'ANIM',   title: 'Learn SVG path draw + getPointAtLength together', desc: 'Study how the same progress value can simultaneously drive a stroke-dashoffset reveal and a getPointAtLength-based marker for a "live drawing" feel.' },
-      { icon: 'LEARN',  title: 'Science or geology educational content', desc: 'A natural fit for earthquake, seismology, or earth-science educational pages wanting an authentic-feeling recording instrument visual.' },
-      { icon: 'DESIGN', title: 'Vintage instrument-panel aesthetic section', desc: 'Adapt the aged-paper, red-ink recorder look for any retro-scientific or analog-instrument brand moment.' },
+      {
+        icon: 'LEARN',
+        title: 'Earth science lesson',
+        desc: 'Let students scroll through P, S and surface waves and see why they arrive in that order, with the note under each heading as the caption.',
+      },
+      {
+        icon: 'FLOW',
+        title: 'Data-driven news story',
+        desc: 'Replace the phases with moments in your story and the signal with your own readings, so readers control the pace of the timeline.',
+      },
+      {
+        icon: 'DASH',
+        title: 'Monitoring product page',
+        desc: 'Show what your sensor or alerting product records, with the lamp and readouts changing as activity passes a threshold.',
+      },
+      {
+        icon: 'STAR',
+        title: 'Museum or exhibition site',
+        desc: 'The brass, paper and ink styling suits a page about scientific instruments or the history of a notable event.',
+      },
+      {
+        icon: 'ANIM',
+        title: 'Learning canvas with ScrollTrigger',
+        desc: 'Study redrawing a whole scene from one scrubbed value instead of animating many elements separately.',
+      },
     ],
     faqs: [
-      { q: 'How does the line appear to draw itself as I scroll?', a: 'The path\'s stroke-dasharray and stroke-dashoffset are both set to its total length on load, hiding it behind one giant gap. A scrubbed tween reduces stroke-dashoffset from that full length down to 0 as scroll progresses, progressively revealing the stroke from its start point — the standard SVG line-draw technique.' },
-      { q: 'How does the pen needle know where the line currently ends?', a: 'The same scroll-mapped progress value (0 to 1) used for the dash-offset reveal is also passed to path.getPointAtLength(progress * totalLength), which returns the exact {x, y} coordinate the drawn portion has just reached. A small circle is positioned there on every update.' },
-      { q: 'How is the dramatic amplitude spike created?', a: 'Two things work together: the path\'s own coordinate data has a section with much larger y-swings than the rest of the line, and the magnitude readout formula multiplies its output while the progress value falls within that same range, so the visual spike and the numeric spike always coincide.' },
-      { q: 'Can I add multiple tremor spikes?', a: 'Yes — add more dramatic y-value swings at different points in the path\'s "d" attribute, and extend the magnitude formula\'s conditional check to boost the readout during those additional progress ranges too.' },
-      { q: 'Why pin the recorder instead of letting it scroll normally?', a: 'The recorder functions like a fixed instrument being watched in real time — pinning keeps it in view for the full scrubbed drawing sequence rather than having it scroll away before the line finishes drawing.' },
+      {
+        q: 'How does the paper appear to move?',
+        a: 'Nothing is translated. On each scroll update the canvas is redrawn for the new time, with grid lines and samples positioned by how many seconds they are behind the pen.',
+      },
+      {
+        q: 'Can I use real seismic data?',
+        a: 'Yes. Replace motion() with a function that looks up your samples by time and returns a value from -1 to 1, and build envelope() from the same data.',
+      },
+      {
+        q: 'Is the magnitude accurate?',
+        a: 'No. It is a logarithmic figure based on the largest swing so far, chosen to look sensible. Real magnitudes need distance and calibrated instrument data.',
+      },
+      {
+        q: 'Why use canvas instead of an SVG path?',
+        a: 'The visible part of the trace changes shape on every frame as the paper moves. Redrawing a canvas is simpler than rebuilding a long path string each time.',
+      },
+      {
+        q: 'How do I turn off the shaking?',
+        a: 'Delete the gsap.fromTo block inside onUpdate. It is already skipped for visitors who prefer reduced motion.',
+      },
     ],
     aiPrompt: {
-      paragraph: `This snippet combines two SVG primitives that are individually common but rarely shown working together: stroke-dashoffset for progressive line reveal, and getPointAtLength for placing a marker at the currently-revealed tip. Ask an AI assistant to explain why both must be driven from the exact same progress value (rather than two separately-tweened numbers) to keep the pen glued to the line's endpoint. It's also worth asking the assistant to walk through how the scripted amplitude spike is authored directly into the path's coordinate data rather than generated procedurally, and what a procedural (e.g. noise-based) version might look like instead. To extend it, ask for multiple pens tracking multiple simultaneous waveforms, or a version where the paper appears to scroll under a fixed pen instead of the pen moving across fixed paper. Use it as a technique reference, not a finished instrument.`,
-      prompt: `Build a scroll-scrubbed "seismograph" line-drawing animation in plain HTML, CSS, and JavaScript using GSAP and ScrollTrigger — real SVG, no canvas.
+      paragraph: 'The idea to take from this is that a scroll position becomes a moment in time, and one function redraws everything for that moment. Ask an AI assistant to explain how the canvas samples the signal backwards from the pen, and why a repeatable signal matters when users can scroll up. Good follow-ups are loading real station data from a file, adding two more channels for horizontal motion, or a low rumble sound that follows the envelope with a mute button.',
+      prompt: `Build a scroll-driven seismograph section in plain HTML, CSS and JavaScript using GSAP ScrollTrigger and canvas, with no image files.
 
 Requirements:
-- Author a single SVG <path> using line-to (L) commands representing a jagged waveform that stays close to a baseline y-value for most of its length, but swings dramatically higher and lower for one contiguous stretch near the middle, simulating an earthquake spike.
-- On page load, call path.getTotalLength() once, then set both the path's stroke-dasharray and stroke-dashoffset CSS properties to that length, hiding the entire stroke.
-- Create a GSAP timeline whose scrollTrigger has pin: true, a numeric scrub value, and generous scroll distance (e.g. end: "+=220%").
-- In that timeline, tween a plain object's numeric property from 0 to 1 with ease: "none", and on every onUpdate: (1) set the path's stroke-dashoffset to (totalLength - progress * totalLength) so the line progressively draws itself from its start, and (2) call path.getPointAtLength(progress * totalLength) to get the current drawn tip's coordinates, then set an SVG <circle> element's cx/cy to that point so it always sits exactly at the line's live end.
-- Add a text readout showing a computed "magnitude" number derived from the same progress value, using a formula that produces noticeably larger values while progress is within the same range where the path's coordinate data has its dramatic spike, so the numeric readout and the visual spike stay synchronized.
-- Confirm scrolling back up reverses everything: the line erases from its end backward and the pen circle retreats along with it.
-- Style it with an aged-paper aesthetic: cream/parchment paper background with faint horizontal ruled lines, a deep red ink stroke color, and a dark wood-toned outer frame.`,
+- A pinned full-height stage holding a dark instrument cabinet with brass accents: a heading and description for the current phase, a status lamp, and meters for time, ground motion in mm and magnitude.
+- A cream paper drum canvas with a faint red grid. A pen on an arm pivoting from the right edge sits at 80% of the width; paper, grid, second labels and ink move left behind it.
+- Calculate a 120 second signal: an envelope made of bursts with start, size, rise and decay, multiplying a sum of sine waves, with no randomness. Include quiet noise, a foreshock, P wave, S wave, lower-frequency surface waves, coda and an aftershock.
+- Draw dashed labelled phase marks on the paper after the pen passes each one.
+- Tween a time value 0 to 120 with a scrubbed ScrollTrigger (pin, end "+=420%") and redraw everything from it.
+- An overview canvas of the whole envelope with a playhead that can be clicked, dragged or moved with arrow keys, plus a button per phase, all of which scroll the page to that time.
+- Shake the cabinet briefly while scrolling through strong motion; skip shake and smoothing for prefers-reduced-motion.
+- Size canvases for devicePixelRatio, redraw on resize, and keep the layout usable on phones and short screens.`,
     },
   },
 };
