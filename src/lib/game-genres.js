@@ -7,7 +7,7 @@ export const GAME_GENRES = [
   { id: 'arcade', label: 'Arcade', ids: [
     'snake-game', 'pong-game', 'breakout-brick-game', 'flap-dodge-game', 'dodge-the-blocks-game', 'maze-runner-game',
     'space-blaster-game', 'pixel-platformer-game', 'tank-arena-game', 'lane-runner-game', 'asteroids-game',
-    'sky-hopper-game', 'frog-crossing-game', 'cave-flyer-game', 'dot-muncher-game', 'whack-a-mole-game',
+    'sky-hopper-game', 'carnival-pinball-game', 'frog-crossing-game', 'cave-flyer-game', 'dot-muncher-game', 'whack-a-mole-game',
   ] },
   { id: 'puzzle', label: 'Puzzle', ids: [
     'switchyard-train-puzzle-game', 'sliding-puzzle-game', 'minesweeper-game', 'tile-merge-2048-game', 'color-sort-puzzle',

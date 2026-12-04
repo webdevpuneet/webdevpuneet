@@ -1,6 +1,7 @@
 ADVISOR LOG (newest first)
 Format: date · area · suggested / chosen / done · note
 
+2026-12-04 · ui snippets · done · NEW carnival-pinball-game (Games): canvas physics, Classic/Blitz/Zen/Daily, missions, multiball, 9 perks, synth sound, share button, light look. Bot-tested headless, all modes; real play feel and phone touch not tested. Not deployed.
 2026-12-04 · ui snippets · done · scroll-pinball-flipper-launch rebuilt: scripted SVG pinball with bumpers, targets, flippers, jackpot, live score, autoplay; SEO text, AI prompts, preview, index updated. Checked in headless Chromium at 3 sizes. Not deployed.
 2026-12-04 · ui snippets · done · scroll-fabric-unroll-bolt rebuilt as a cutting table: rolling bolt, 5 m tape, 4 CSS fabrics, live price, scissor cut; SEO text, AI prompts, preview, index updated. Checked in headless Chromium at 3 sizes. Not deployed.
 2026-12-04 · ui snippets · done · scroll-crossword-fill-reveal rebuilt: real 12-word interlocking grid, clue lists, letter-by-letter fill, jump, solved stamp; SEO text, AI prompts, preview, index updated. Checked in headless Chromium at 3 sizes. Not deployed.

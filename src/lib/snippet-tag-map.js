@@ -106,6 +106,7 @@ export const SNIPPET_TAG_MAP = {
   'aria-live-status-badge': ['css-animation', 'accessibility', 'dashboard-ui'],
   'article-card': ['svg', 'glassmorphism', 'css-only', 'developer-tools'],
   'asteroids-game': ['canvas', 'web-audio', 'local-storage', 'touch-gestures', 'keyboard-navigation', 'games'],
+  'carnival-pinball-game': ['canvas', 'web-audio', 'local-storage', 'touch-gestures', 'keyboard-navigation', 'games'],
   'async-progress-fill-button': ['loading-states', 'micro-interactions'],
   'async-submit-state-button': ['svg', 'css-animation', 'dashboard-ui', 'loading-states', 'micro-interactions'],
   'async-task-completion-ring': ['svg', 'css-animation', 'loading-states'],

@@ -175,6 +175,7 @@ import pixelPlatformerGame from './snippets/pixel-platformer-game.js';
 import tankArenaGame from './snippets/tank-arena-game.js';
 import laneRunnerGame from './snippets/lane-runner-game.js';
 import asteroidsGame from './snippets/asteroids-game.js';
+import carnivalPinballGame from './snippets/carnival-pinball-game.js';
 import skyHopperGame from './snippets/sky-hopper-game.js';
 import frogCrossingGame from './snippets/frog-crossing-game.js';
 import caveFlyerGame from './snippets/cave-flyer-game.js';
@@ -4336,6 +4337,7 @@ export const SNIPPETS = [
   scrollStateStickyHeaderStuck,
   cssScopeComponentStyles,
   interestInvokerHoverCard,
+  carnivalPinballGame,
 ];
 
 // Snippets visible in production listings/sitemaps — noindex/test snippets only show on localhost
