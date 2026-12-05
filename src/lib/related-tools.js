@@ -147,6 +147,7 @@ const RAW_RELATED_TOOLS = {
   // ── Image tools ───────────────────────────────────────────────────────────
   'image-background-remover': ['image-editor', 'relight-photo', 'image-compressor', 'image-to-base64', 'image-to-svg', 'favicon-generator', 'og-image-generator', 'image-color-palette'],
   'relight-photo':           ['image-editor', 'image-compressor', 'og-image-generator', 'css-filter-generator', 'image-color-palette', 'color-picker', 'color-palette-generator', 'code-screenshot-generator'],
+  'image-slicer':            ['image-compressor', 'image-editor', 'social-post-templates', 'email-templates', 'aspect-ratio-calculator', 'og-image-generator', 'images-to-pdf', 'image-to-base64'],
   'image-compressor':        ['pdf-compressor', 'images-to-pdf', 'image-to-base64', 'image-to-svg', 'image-to-text-converter', 'favicon-generator', 'qr-code-generator', 'color-picker'],
   'favicon-generator':       ['svg-to-png', 'image-compressor', 'image-to-base64', 'image-to-svg', 'meta-tag-generator', 'og-image-generator', 'color-palette-generator', 'qr-code-generator'],
   'image-to-svg':            ['svg-to-png', 'image-compressor', 'image-to-base64', 'image-to-text-converter', 'animated-svg-icons', 'svg-animation-generator', 'favicon-generator', 'css-clip-path-generator'],

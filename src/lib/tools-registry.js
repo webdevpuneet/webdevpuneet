@@ -1017,6 +1017,19 @@ export const TOOLS = [
     hasUpdates: false,
   },
   {
+    slug:       'image-slicer',
+    name:       'Image Slicer',
+    sub:        'Split images with ruler guides',
+    desc:       'Split an image into a grid, rows or exact pieces. Drag guides from the rulers or use presets for Instagram grids, carousels and email banners, then download every slice as a ZIP. Nothing uploaded.',
+    icon:       '/icons/image-slicer.svg',
+    accent:     '#0ea5e9',
+    category:   'converters',
+    extended:   false,
+    status:     'testing', // test mode since 2026-12-05: hidden from sitemap, home and navs; page is noindex (INDEXABLE in app/image-slicer/page.js)
+    lastmod:    '2026-12-05',
+    hasUpdates: false,
+  },
+  {
     slug:       'image-background-remover',
     name:       'Image Background Remover',
     sub:        'Transparent PNG · WebP',
