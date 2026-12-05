@@ -4,8 +4,8 @@
    its script tag and code never reach any production page.
 ───────────────────────────────────────────────────────────── */
 
-// Microsoft Clarity (heatmaps and session recordings). Disabled 2026-10-20.
-export const CLARITY_ENABLED = false;
+// Microsoft Clarity (heatmaps and session recordings). Disabled 2026-10-20, enabled again 2026-12-05.
+export const CLARITY_ENABLED = true;
 
 // Statcounter (project 13361076, invisible counter). Enabled 2026-10-20, disabled 2026-10-29, enabled again, disabled 2026-11-07.
 export const STATCOUNTER_ENABLED = false;
