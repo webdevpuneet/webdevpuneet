@@ -3,6 +3,7 @@ import HomeToolSearch from '@/components/HomeToolSearch';
 import ProfileHeroCard from '@/components/ProfileHeroCard';
 import HomeSnippetsCarousel from '@/components/HomeSnippetsCarousel';
 import NotFoundBlogStrip from '@/components/NotFoundBlogStrip';
+import HomeFeaturedTools from '@/components/HomeFeaturedTools';
 import { getLatestSnippets } from '@/lib/snippet-related';
 import InViewImg from '@/components/InViewImg';
 import AdSlot from '@/components/AdSlot';
@@ -266,6 +267,11 @@ export default async function Home() {
             <div className={styles.latestStrip}><HomeSnippetsCarousel items={RANDOM_SNIPPETS} games={RANDOM_GAMES} total={RANDOM_SNIPPETS.length} title="Random UI Snippets" shuffle flush /></div>
             <div className={styles.latestStrip}><HomeSnippetsCarousel items={latestSnippets.items} total={latestSnippets.total} flush /></div>
           </div>
+        </section>
+
+        {/* Featured Tools (2026-12-05): the 6 newest / most recently updated live tools by lastmod, same card look as the blog strip */}
+        <section aria-labelledby="h2-featured-tools">
+          <HomeFeaturedTools count={6} panelClass={styles.snipPanel} />
         </section>
 
         {/* Latest 4 blog posts (2026-11-14). Loaded in the visitor's browser from the WordPress blog, so the posts are always the newest

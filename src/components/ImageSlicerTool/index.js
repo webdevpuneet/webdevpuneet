@@ -18,8 +18,11 @@ const SNAP_PX = 6;         // screen pixels within which a guide snaps to the im
 const MAX_PREVIEWS = 120;  // slice cards rendered below the canvas
 const EMPTY = { v: [], h: [], gapX: 0, gapY: 0 };
 
+// Guide ids: a counter plus a random prefix per module load, so ids stay unique even after a hot reload
+// resets the counter while guides from before are still on screen (React would report duplicate keys).
+const ID_PREFIX = Math.random().toString(36).slice(2, 8);
 let uid = 0;
-const nid = () => ++uid;
+const nid = () => `${ID_PREFIX}-${++uid}`;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const fmtBytes = n => (n < 1024 ? n + ' B' : n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(2) + ' MB');
 const mimeToExt = m => (m === 'image/jpeg' ? 'jpg' : m === 'image/webp' ? 'webp' : 'png');
@@ -676,7 +679,7 @@ export default function ImageSlicerTool() {
                   <div key={axis} className={s.guideGroup}>
                     <span className={s.presetLabel}>{axis === 'v' ? 'Vertical (X)' : 'Horizontal (Y)'}</span>
                     {guideList(axis).map(g => (
-                      <div key={g.id} className={`${s.guideRow} ${selected?.id === g.id ? s.guideRowOn : ''}`} onClick={() => setSelected({ axis, id: g.id })}>
+                      <div key={axis + g.id} className={`${s.guideRow} ${selected?.id === g.id ? s.guideRowOn : ''}`} onClick={() => setSelected({ axis, id: g.id })}>
                         <span className={s.guideIcon} aria-hidden="true">{axis === 'v' ? '┃' : '━'}</span>
                         <input
                           key={g.pos}
@@ -824,7 +827,7 @@ export default function ImageSlicerTool() {
                     const out = g.pos <= 0 || g.pos >= W;
                     return (
                       <div
-                        key={g.id}
+                        key={'v' + g.id}
                         className={`${s.guide} ${s.guideV} ${selected?.id === g.id ? s.guideSel : ''} ${out ? s.guideOut : ''}`}
                         style={{ left: offX + g.pos * zoom }}
                         onPointerDown={e => startDrag(e, 'v', g.id)}
@@ -842,7 +845,7 @@ export default function ImageSlicerTool() {
                     const out = g.pos <= 0 || g.pos >= H;
                     return (
                       <div
-                        key={g.id}
+                        key={'h' + g.id}
                         className={`${s.guide} ${s.guideH} ${selected?.id === g.id ? s.guideSel : ''} ${out ? s.guideOut : ''}`}
                         style={{ top: offY + g.pos * zoom }}
                         onPointerDown={e => startDrag(e, 'h', g.id)}
@@ -869,7 +872,7 @@ export default function ImageSlicerTool() {
               <span><kbd>Del</kbd> remove selected guide</span>
               <span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> nudge 1 px (<kbd>Shift</kbd> 10 px)</span>
               <span><kbd>Ctrl</kbd>+scroll zoom</span>
-              {hover && <span className={s.coords}>{hover.x}, {hover.y} px</span>}
+              <span className={s.coords}>{hover ? `${hover.x}, ${hover.y} px` : ''}</span>
               <span className={s.privacy}>Runs in your browser · nothing is uploaded</span>
             </div>
           )}

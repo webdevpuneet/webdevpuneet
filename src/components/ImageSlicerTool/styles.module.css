@@ -61,15 +61,17 @@
 
 /* ── Workspace ── */
 .main { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
-.toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; padding: 4px 6px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); min-width: 0; }
-.tbGroup { display: flex; align-items: center; gap: 4px; }
+/* Never wraps: a toolbar growing a second line would shrink the canvas and make the image jump */
+.toolbar { display: flex; align-items: center; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; flex: none; gap: 6px 14px; padding: 4px 6px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); min-width: 0; }
+.toolbar::-webkit-scrollbar { display: none; }
+.tbGroup { display: flex; align-items: center; gap: 4px; flex: none; }
 .tbBtn { font: inherit; font-size: 12px; font-weight: 600; padding: 5px 9px; border-radius: 7px; border: 1px solid transparent; background: none; color: var(--text); cursor: pointer; }
 .tbBtn:hover:not(:disabled) { background: var(--surface3); }
 .tbBtn:disabled { opacity: .4; cursor: default; }
 .zoomVal { font-size: 12px; font-family: var(--font-mono); min-width: 46px; text-align: center; color: var(--text2); }
-.toggle { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text2); cursor: pointer; }
+.toggle { flex: none; white-space: nowrap; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text2); cursor: pointer; }
 .toggle input { accent-color: #0ea5e9; }
-.summary { margin-left: auto; display: flex; align-items: center; gap: 10px; font: inherit; font-size: 12px; font-weight: 600; color: var(--text2); background: none; border: 1px solid transparent; border-radius: 9px; padding: 3px 3px 3px 10px; cursor: pointer; }
+.summary { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; margin-left: auto; display: flex; align-items: center; gap: 10px; font: inherit; font-size: 12px; font-weight: 600; color: var(--text2); background: none; border: 1px solid transparent; border-radius: 9px; padding: 3px 3px 3px 10px; cursor: pointer; }
 .summary:hover { border-color: #0ea5e9; }
 .summary:focus-visible { outline: 2px solid #0ea5e9; outline-offset: 2px; }
 .summaryCta { display: inline-flex; align-items: center; gap: 6px; background: #0ea5e9; color: #fff; padding: 6px 12px; border-radius: 7px; }
@@ -96,9 +98,12 @@
   background-image: radial-gradient(rgba(255,255,255,.05) 1px, transparent 1px);
   background-size: 16px 16px;
   scrollbar-color: #4a5266 transparent;
+  scrollbar-gutter: stable; /* scrollbars appearing must not resize the viewport and re-centre the image */
 }
 .viewportDrop { outline: 2px dashed #38bdf8; outline-offset: -6px; }
-.content { position: relative; }
+/* Clip: a guide's 11px hit area near the edge (or one dragged past it) must never grow the scroll area,
+   because a scrollbar appearing shrinks the viewport and re-centres the image (it looked like a jump). */
+.content { position: relative; overflow: hidden; }
 .stage {
   position: absolute;
   box-shadow: 0 10px 40px rgba(0,0,0,.45);
@@ -140,10 +145,10 @@
 .sampleLink { font: inherit; font-size: 12.5px; background: none; border: none; color: #7dd3fc; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 
 .error { margin: 0; font-size: 12.5px; color: var(--err); background: var(--err-dim); padding: 8px 12px; border-radius: 8px; }
-.keys { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 11.5px; color: var(--text3); }
+/* One fixed line: the pointer coordinates come and go, and must not change the canvas height */
+.keys { flex: none; display: flex; flex-wrap: nowrap; overflow: hidden; white-space: nowrap; height: 20px; align-items: center; gap: 6px 16px; font-size: 11.5px; color: var(--text3); }
 .keys kbd { font: 600 10.5px var(--font-mono); padding: 1px 5px; border-radius: 4px; border: 1px solid var(--border2); background: var(--surface); color: var(--text2); }
-.coords { margin-left: auto; font-family: var(--font-mono); color: var(--text2); }
-.keys .privacy { margin-left: auto; }
+.coords { margin-left: auto; min-width: 92px; text-align: right; font-family: var(--font-mono); color: var(--text2); }
 .keys .coords + .privacy { margin-left: 12px; }
 
 /* ── Slice previews ── */
