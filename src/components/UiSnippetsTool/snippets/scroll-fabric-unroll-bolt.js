@@ -1,7 +1,7 @@
 const scrollFabricUnrollBolt = {
   id: 'scroll-fabric-unroll-bolt',
   title: 'Scroll Fabric Unroll Bolt',
-  lastmod: '2026-12-04',
+  lastmod: '2026-12-05',
   category: 'scroll',
   cdnUrls: [
     'https://cdn.jsdelivr.net/npm/gsap@3/dist/gsap.min.js',
@@ -76,11 +76,12 @@ body { margin: 0; background: #efe7da; color: #3a2c20; font-family: Georgia, 'Ti
 .cloth::after { content: ''; position: absolute; top: 0; bottom: 0; left: -5px; width: 6px; background: repeating-linear-gradient(180deg, #5a3d27 0 5px, transparent 5px 9px); }
 
 .bolt { position: absolute; top: 5%; bottom: 5%; left: 0; width: 96px; filter: drop-shadow(12px 10px 12px rgba(0,0,0,0.45)); }
-.barrel { position: absolute; inset: 0; border-radius: 12px / 9px; overflow: hidden; }
+.barrel { position: absolute; inset: 0; border-radius: 3px; overflow: hidden; }
 .barrel::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,0.55), rgba(0,0,0,0.1) 24%, rgba(255,255,255,0.35) 40%, rgba(0,0,0,0.08) 62%, rgba(0,0,0,0.6)); }
-.cap { position: absolute; left: 0; right: 0; height: 18px; border-radius: 50%; background: radial-gradient(ellipse, #3a2517 0 17%, #c89a66 18% 25%, transparent 26%), repeating-radial-gradient(ellipse, #eadcc4 0 2px, #b8a286 2px 4px); border: 1px solid rgba(58,44,32,0.5); }
-.cap.top { top: -9px; }
-.cap.bottom { bottom: -9px; }
+/* Seen from above, the roll ends face sideways: only the cardboard core pokes out */
+.cap { position: absolute; left: 34%; right: 34%; height: 9px; background: linear-gradient(90deg, #6e4c2c, #d2a874 40%, #b98c58 62%, #5f4025); }
+.cap.top { top: -9px; border-radius: 3px 3px 0 0; }
+.cap.bottom { bottom: -9px; border-radius: 0 0 3px 3px; }
 
 .cutline { position: absolute; top: 9%; bottom: 9%; left: 0; width: 0; opacity: 0; }
 .cutline i { position: absolute; top: 0; left: -1px; height: 0; border-left: 2px dashed #fff; }
@@ -371,7 +372,7 @@ The cut button is a front-end demonstration. It does not add anything to a baske
 
 Requirements:
 - A pinned full-height stage with a fabric name and details, four round swatch buttons, a green cutting mat with a wooden edge, a yellow measuring tape from 0 to 5 m, length and price readouts, a message line and a "Cut here" button.
-- A vertical cylindrical bolt with layered-ring end caps that moves right across the mat, leaving a flat cloth strip behind it. Slide its print under a fixed shading overlay so it looks like it turns, and shrink its thickness with a square root curve.
+- A vertical cylindrical bolt seen from above (flat ends, with a short cardboard core poking out of each) that moves right across the mat, leaving a flat cloth strip behind it. Slide its print under a fixed shading overlay so it looks like it turns, and shrink its thickness with a square root curve.
 - Tween one progress value with a scrubbed, pinned ScrollTrigger (end "+=300%") and derive bolt, cloth, tape pointer, length (0.1 m steps) and price from it.
 - The tape can be clicked, dragged and moved with arrow keys, scrolling the page to match.
 - Four fabrics (gingham, ticking stripe, dots, tartan) as CSS gradient strings with per-metre prices.
