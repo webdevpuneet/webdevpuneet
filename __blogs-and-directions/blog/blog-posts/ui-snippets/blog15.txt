@@ -6,8 +6,8 @@
   SEO TITLE (59 chars, target 50–60, max 60 — "Optimize SEO" panel → SEO TITLE)
   10 AI Chat UI Snippets That Make Your App Feel Like ChatGPT
 
-  SEO DESCRIPTION (160 chars, target 150–160, max 160 — "Optimize SEO" panel → SEO DESCRIPTION)
-  10 free AI interface snippets: streaming chat, reasoning panels, an assistant sidebar and loading states that feel like ChatGPT. Preview live and copy the code.
+  SEO DESCRIPTION (156 chars, target 150–160, max 160 — "Optimize SEO" panel → SEO DESCRIPTION)
+  10 free AI interface snippets: streaming chat, agent traces, an assistant sidebar and loading states that feel like ChatGPT. Preview live and copy the code.
 ================================================================
 -->
 
@@ -21,7 +21,7 @@
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
-<p>Every snippet below is a <strong>live, interactive preview</strong> — type in it, watch it stream, open the dropdowns, right in the article. When you find one you like, hit <strong>View / Edit Code</strong> to grab the HTML/CSS/JS or export it to React, Vue, Angular or Tailwind.</p>
+<p>Every snippet below is a <strong>live, interactive preview</strong> — type in it, watch it stream, open the dropdowns, right in the article. When you find one you like, hit <strong>Edit in Editor</strong> to grab the HTML/CSS/JS or export it to React, Vue, Angular or Tailwind.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:heading -->
@@ -103,7 +103,7 @@
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>The defining AI interaction: a rich answer — paragraphs, a heading, a bulleted list, a syntax-highlighted code block — revealed chunk by chunk with a blinking cursor riding the leading edge, a live token counter, a Stop generating button, and copy/regenerate actions that appear when it finishes.</p>
+<p>The defining AI interaction: a rich answer — paragraphs, a heading, a bulleted list, a syntax-highlighted code block — revealed chunk by chunk with a blinking cursor riding the leading edge and a Stop generating button, then a token count and copy/regenerate actions when it finishes.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:html -->
@@ -115,7 +115,7 @@
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
-<p><strong>Best for:</strong> every assistant reply you render, and any place a long generated answer would otherwise sit behind a spinner. <strong>Tip:</strong> the simulated interval is a stand-in for one specific thing — the body of a <code>reader.read()</code> loop over <code>res.body.getReader()</code>. Swapping in a real Server-Sent Events stream means replacing that one function and keeping everything else, which is exactly why the snippet is structured this way.</p>
+<p><strong>Best for:</strong> every assistant reply you render, and any place a long generated answer would otherwise sit behind a spinner. <strong>Tip:</strong> the simulated interval is a stand-in for one specific thing — the body of a <code>reader.read()</code> loop over <code>res.body.getReader()</code>. To use a real Server-Sent Events stream, feed each incoming delta into the same rendering code; <code>safeSlice()</code> and the block styles carry over.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
@@ -135,7 +135,7 @@
 <!-- /wp:html -->
 
 <!-- wp:paragraph -->
-<p><strong>How it works:</strong> three independent CSS animations run together and JavaScript does almost nothing. The orb is a circle filled with a four-colour <code>conic-gradient</code> that rotates, with a pseudo-element inset by 4px filled with the bubble background — turning a solid disc into a glowing ring for the cost of one element. The label uses the clipped-gradient shimmer technique (<code>background-clip: text</code> with a bright band sweeping across muted grey), and the skeleton bars each carry a moving gradient with staggered delays so the shimmer ripples down the lines. The only JavaScript is an interval swapping the phrase, fading it out and back in so the words don't snap.</p>
+<p><strong>How it works:</strong> three independent CSS animations run together and JavaScript does almost nothing. The orb is a circle filled with a three-colour <code>conic-gradient</code> that rotates, with a pseudo-element inset by 4px filled with the bubble background — turning a solid disc into a glowing ring for the cost of one element. The label uses the clipped-gradient shimmer technique (<code>background-clip: text</code> with a bright band sweeping across muted grey), and the skeleton bars each carry a moving gradient with staggered delays so the shimmer ripples down the lines. The only JavaScript is an interval swapping the phrase, fading it out and back in so the words don't snap.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
@@ -151,7 +151,7 @@
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>The model dropdown every multi-model product needs: a compact trigger showing the current model, opening into rich option cards with a description, context window, a speed meter, price, and a badge — with real ARIA roles and keyboard navigation.</p>
+<p>The model dropdown every multi-model product needs: a compact trigger showing the current model, opening into rich option cards with a description, context window, a speed meter and price (two also carry a badge) — with real ARIA roles and keyboard navigation.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:html -->
@@ -159,7 +159,7 @@
 <!-- /wp:html -->
 
 <!-- wp:paragraph -->
-<p><strong>How it works:</strong> a native <code>&lt;select&gt;</code> can't render a description, a price and a meter per option, so this rebuilds the control as a listbox — and unlike most custom dropdowns, it keeps the accessibility. The trigger is a real <code>&lt;button&gt;</code> with <code>aria-haspopup="listbox"</code> and a live <code>aria-expanded</code>; the selected state lives in <code>aria-selected</code>, and the CSS reads it back with an <code>[aria-selected="true"]</code> attribute selector, so the styling and the accessibility tree can never drift apart. Everything renders from a <code>MODELS</code> array, so adding a model or changing a price is a data edit — the same shape a real <code>/models</code> endpoint returns. Speed is a five-dot meter instead of a millisecond figure, which is the honest choice, since real latency varies per request.</p>
+<p><strong>How it works:</strong> a native <code>&lt;select&gt;</code> can't render a description, a price and a meter per option, so this rebuilds the control as a listbox — and unlike most custom dropdowns, it keeps the accessibility. The trigger is a real <code>&lt;button&gt;</code> with <code>aria-haspopup="listbox"</code> and a live <code>aria-expanded</code>; the selected state lives in <code>aria-selected</code>, and the CSS reads it back with an <code>[aria-selected="true"]</code> attribute selector, so the styling and the accessibility tree can never drift apart. Everything renders from a <code>MODELS</code> array, so adding a model or changing a price is a data edit — so you can fill it from your own backend. Speed is a five-dot meter instead of a millisecond figure, which is the honest choice, since real latency varies per request.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
@@ -199,7 +199,7 @@
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>The agent trace: a vertical timeline of steps that go from running to done in real time, each with a tool badge, a duration, and an expandable panel showing the input it was called with and the result that came back.</p>
+<p>The agent trace: a vertical timeline of steps that go from running to done in real time, each with a duration and an expandable panel showing the result; tool calls also get a tool badge and the input they were called with.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:html -->
@@ -255,7 +255,7 @@
 <!-- /wp:html -->
 
 <!-- wp:paragraph -->
-<p><strong>How it works:</strong> a self-contained demo can't call a diffusion model, so each tile paints a procedural landscape on a <code>&lt;canvas&gt;</code> — gradient sky, sun disc, cloud blobs, three layers of mountain silhouette — seeded from a hash of your prompt text combined with the tile index. Same prompt, same four images; change one word and all four change, which is precisely what a real <code>seed</code> parameter does. The ratio pills write straight to each tile's <code>aspect-ratio</code> property, and the loading treatment stacks three effects: a shimmer sweep, a canvas that starts at <code>blur(14px)</code> and sharpens, and staggered per-tile timing so the four don't resolve in lockstep.</p>
+<p><strong>How it works:</strong> a self-contained demo can't call a diffusion model, so each tile paints a procedural landscape on a <code>&lt;canvas&gt;</code> — gradient sky, sun disc, cloud blobs, three layers of mountain silhouette — seeded from a hash of your prompt text combined with the tile index. Same prompt, same four images; change one word and the scenes change, much as a different seed would. Pick a ratio or style and press Generate: the ratio sets each tile's <code>aspect-ratio</code> and the style picks its colour palette. The loading treatment stacks three effects: a shimmer sweep, a canvas that starts at <code>blur(14px)</code> and sharpens, and staggered per-tile timing so the four don't resolve in lockstep.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
@@ -271,7 +271,7 @@
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>Voice input with no cloud service at all: press the mic, talk, and words appear live — tentative words in grey as the engine guesses, confirmed text committed as it settles — with a language selector and a graceful fallback where the API isn't available.</p>
+<p>Voice input with no API key and no backend of your own: press the mic, talk, and words appear live — tentative words in grey as the engine guesses, confirmed text committed as it settles — with a language selector and a graceful fallback where the API isn't available.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:html -->
@@ -279,7 +279,7 @@
 <!-- /wp:html -->
 
 <!-- wp:paragraph -->
-<p><strong>How it works:</strong> this one is genuinely doing the thing, using the browser's built-in Web Speech API rather than simulating it. The constructor is resolved with a fallback (<code>window.SpeechRecognition || window.webkitSpeechRecognition</code>) and, if neither exists, the UI shows an unsupported message and disables the controls instead of throwing. Three flags do the configuration: <code>continuous</code> keeps it listening through pauses, <code>interimResults</code> emits provisional guesses as you speak, and <code>lang</code> matches the engine to the language. The <code>onresult</code> handler then splits the results into two buckets by their <code>isFinal</code> flag — confirmed text appended permanently, interim text rendered separately and replaced on the next event.</p>
+<p><strong>How it works:</strong> this one is genuinely doing the thing, using the browser's built-in Web Speech API rather than simulating it (some browsers, including Chrome, send the audio to their own speech service to transcribe it, so mention that in your privacy notice). The constructor is resolved with a fallback (<code>window.SpeechRecognition || window.webkitSpeechRecognition</code>) and, if neither exists, the UI shows an unsupported message and disables the controls instead of throwing. Three flags do the configuration: <code>continuous</code> keeps it listening through pauses, <code>interimResults</code> emits provisional guesses as you speak, and <code>lang</code> matches the engine to the language. The <code>onresult</code> handler then splits the results into two buckets by their <code>isFinal</code> flag — confirmed text appended permanently, interim text rendered separately and replaced on the next event.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
@@ -301,7 +301,7 @@
 <!-- wp:list {"ordered":true} -->
 <ol class="wp-block-list">
 <!-- wp:list-item -->
-<li>Open the snippet and hit <strong>View / Edit Code</strong> to see the HTML, CSS and JS in separate tabs.</li>
+<li>Open the snippet and hit <strong>Edit in Editor</strong> to see the HTML, CSS and JS in separate tabs.</li>
 <!-- /wp:list-item -->
 <!-- wp:list-item -->
 <li>Paste the HTML into your markup, the CSS into your stylesheet, and the JS before your closing <code>&lt;/body&gt;</code> tag — none of these ten need a CDN script or a build step.</li>

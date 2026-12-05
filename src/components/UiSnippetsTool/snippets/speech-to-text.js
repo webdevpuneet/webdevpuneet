@@ -2,7 +2,7 @@ const speechToText = {
   id: 'speech-to-text',
   title: 'Speech to Text',
   category: 'forms',
-  lastmod: '2026-06-11',
+  lastmod: '2026-12-05',
   html: `<div class="app">
   <div class="header">
     <h2>Speech to Text</h2>
@@ -169,7 +169,7 @@ if (!SpeechRecognition) {
   function updateStats() {
     const text = finalText.textContent;
     charCount.textContent = text.length + ' characters';
-    const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+    const words = text.trim() ? text.trim().split(/\\s+/).length : 0;
     wordCount.textContent = words + ' words';
   }
 
