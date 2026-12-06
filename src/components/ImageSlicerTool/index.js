@@ -383,7 +383,9 @@ export default function ImageSlicerTool() {
   }, [img, zoomTo]);
 
   /* ── Rulers ── */
-  useEffect(() => {
+  // Layout effect: the rulers (and their guide markers) are drawn before the browser paints, in the same frame as
+  // the guide line. A plain effect ran after the paint, so the ruler arrows trailed one frame behind a dragged line.
+  useLayoutEffect(() => {
     drawRuler(topRef.current, 'x', { zoom, off: offX, scroll: scroll.x, size: W, guides: layout.v, mark: hover?.x ?? null });
     drawRuler(leftRef.current, 'y', { zoom, off: offY, scroll: scroll.y, size: H, guides: layout.h, mark: hover?.y ?? null });
   }, [zoom, offX, offY, scroll, W, H, layout.v, layout.h, hover, vp]);

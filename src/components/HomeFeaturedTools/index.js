@@ -5,23 +5,31 @@ import { LIVE_TOOLS } from '@/lib/tools-registry';
 import s from '../HeroSnippetPreview/styles.module.css';
 import f from './styles.module.css';
 
-/* Featured Tools (home page, above Latest From the Blog, added 2026-12-05): the newest and most recently
-   updated live tools, picked by `lastmod` in tools-registry.js. Tools in test mode are not live, so they
-   only appear here once their status is 'live'. Bump a tool's lastmod when it gets a real update and it
-   moves to the front. Ties keep the later registry position first (newer entries are added lower down). */
+/* Featured Tools (home page, above Latest From the Blog, added 2026-12-05).
+   Picks the 6 freshest LIVE tools, where freshness is the later of `created` and `lastmod` in tools-registry.js.
+   Order: newly created tools first (newest created in front), then older tools that were updated recently.
+   Test-mode tools are not live, so they appear only once their status is 'live'. Bump a tool's lastmod on a real
+   update to bring it back here. Ties keep the later registry position first (newer entries are added lower down). */
 const fmt = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 
 function latestTools(count) {
-  return LIVE_TOOLS
-    .map((t, i) => ({ t, i }))
-    .filter(({ t }) => t.slug !== 'ui-snippets' && t.lastmod)
-    .sort((a, b) => b.t.lastmod.localeCompare(a.t.lastmod) || b.i - a.i)
-    .slice(0, count)
-    .map(({ t }) => ({
-      ...t,
-      // Built at export time, so checking public/ for the tool's share image is safe here
-      image: fs.existsSync(path.join(process.cwd(), 'public', 'images', `${t.slug}.png`)) ? `/images/${t.slug}.png` : null,
-    }));
+  const items = LIVE_TOOLS
+    .map((t, i) => {
+      const created = t.created || t.lastmod || '';
+      const updated = t.lastmod && t.lastmod > created ? t.lastmod : null;
+      return { t, i, created, updated, fresh: updated || created };
+    })
+    .filter(x => x.t.slug !== 'ui-snippets' && x.fresh);
+  const picked = items.sort((a, b) => b.fresh.localeCompare(a.fresh) || b.i - a.i).slice(0, count);
+  // Newly created tools in front, then updated ones
+  const isNew = x => !x.updated;
+  picked.sort((a, b) => (isNew(b) - isNew(a)) || b.fresh.localeCompare(a.fresh) || b.i - a.i);
+  return picked.map(({ t, created, updated }) => ({
+    ...t,
+    label: updated ? `Updated ${fmt(updated)}` : `Added ${fmt(created)}`,
+    // Built at export time, so checking public/ for the tool's share image is safe here
+    image: fs.existsSync(path.join(process.cwd(), 'public', 'images', `${t.slug}.png`)) ? `/images/${t.slug}.png` : null,
+  }));
 }
 
 export default function HomeFeaturedTools({ count = 6, panelClass = '' }) {
@@ -52,7 +60,7 @@ export default function HomeFeaturedTools({ count = 6, panelClass = '' }) {
             </div>
             <div className={`${s.footer} ${f.footer}`}>
               <span className={f.name}>{t.name}</span>
-              <span className={s.badge} title={`Added or updated ${t.lastmod}`}>{fmt(t.lastmod)}</span>
+              <span className={s.badge}>{t.label}</span>
             </div>
           </a>
         ))}

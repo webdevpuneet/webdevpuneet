@@ -13,6 +13,7 @@ const NAV_ITEMS = [
   { slug: 'image-background-remover', short: 'Remove BG',    icon: '/icons/image-background-remover.svg' },
   { slug: 'relight-photo',         short: 'Relight',         icon: '/icons/relight-photo.svg' },
   { slug: 'image-compressor',      short: 'Compress',        icon: '/icons/image-compressor.svg' },
+  { slug: 'image-slicer',          short: 'Slicer',          icon: '/icons/image-slicer.svg' },
   { slug: 'image-to-svg',          short: 'Image → SVG',     icon: '/icons/image-to-svg.svg' },
   { slug: 'svg-to-png',            short: 'SVG → PNG',       icon: '/icons/svg-to-png.svg' },
   { slug: 'image-to-base64',       short: 'Image → Base64',  icon: '/icons/image-to-base64.svg' },

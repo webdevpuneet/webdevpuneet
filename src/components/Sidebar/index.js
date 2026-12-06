@@ -39,9 +39,11 @@ const CATEGORIES = FWD_SIDEBAR.categories
   .map(c => ({ ...c, tools: c.tools.filter(t => TOOL_MAP[t.slug]) }))
   .filter(c => c.tools.length > 0);
 
-// Tools that live on webdevpuneet link locally; everything else goes to fwdtools.
+// Every tool in the registry lives on webdevpuneet (live or in test mode) and links locally; only slugs that are not in
+// the registry at all go to fwdtools. (2026-12-05: checking live tools only sent test-mode Image Slicer to fwdtools.)
+const LOCAL_SLUGS = new Set(SEARCHABLE_TOOLS.map(t => t.slug));
 function toolHref(slug) {
-  return TOOL_MAP[slug] ? `/${slug}/` : `https://fwdtools.com/${slug}/`;
+  return LOCAL_SLUGS.has(slug) ? `/${slug}/` : `https://fwdtools.com/${slug}/`;
 }
 
 const PAGE_SIZE = 9;
@@ -1279,7 +1281,8 @@ export default function Sidebar() {
     if (!query.trim()) return null;
     const q = query.toLowerCase();
     const seen = new Set();
-    return SEARCHABLE_TOOLS
+    // Live tools only: tools in test mode stay out of search until they go live
+    return LIVE_TOOLS
       .filter(t => seen.has(t.slug) ? false : seen.add(t.slug))
       .filter(t => t.name.toLowerCase().includes(q) || (t.sub || '').toLowerCase().includes(q) || t.slug.includes(q))
       .map(t => ({ ...t, soon: false }));

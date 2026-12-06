@@ -618,6 +618,11 @@
           "icon": "/icons/image-compressor.svg"
         },
         {
+          "slug": "image-slicer",
+          "name": "Image Slicer",
+          "icon": "/icons/image-slicer.svg"
+        },
+        {
           "slug": "image-to-svg",
           "name": "Image to SVG",
           "icon": "/icons/image-to-svg.svg"

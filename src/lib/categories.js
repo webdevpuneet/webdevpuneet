@@ -359,7 +359,7 @@ If you are styling something, start with the CSS generators. If you are learning
     icon:        '🖼️',
     toolSlugs: [
       // most-searched image tasks
-      'image-editor', 'image-compressor', 'image-background-remover', 'relight-photo', 'favicon-generator',
+      'image-editor', 'image-compressor', 'image-slicer', 'image-background-remover', 'relight-photo', 'favicon-generator',
       // generation
       'og-image-generator', 'social-post-templates', 'code-screenshot-generator',
       // format conversion

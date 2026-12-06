@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { SEARCHABLE_TOOLS } from '@/lib/tools-registry';
+import { LIVE_TOOLS } from '@/lib/tools-registry';
 import styles from './styles.module.css';
 
 const POPULAR = ['CSS', 'JavaScript', 'React'];
@@ -15,7 +15,7 @@ const MAX_TEMPLATE_RESULTS = 6;
 function matchTools(query) {
   const q = query.toLowerCase();
   const scored = [];
-  for (const t of SEARCHABLE_TOOLS) {
+  for (const t of LIVE_TOOLS) { // live only: test-mode tools stay out of search
     const name = t.name.toLowerCase();
     let score = 0;
     if (name.startsWith(q)) score = 5;

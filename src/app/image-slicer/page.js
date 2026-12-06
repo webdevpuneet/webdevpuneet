@@ -7,9 +7,8 @@ import styles from '../tool-page.module.css';
 const OG_IMAGE = 'https://webdevpuneet.com/images/image-slicer.png';
 const URL = 'https://webdevpuneet.com/image-slicer/';
 
-// TEST MODE (2026-12-05): status 'testing' in tools-registry.js and noindex here.
-// When it goes live: set status 'live', robots index true, add it to ImageToolsTopNav and the Image Tools category.
-const INDEXABLE = false;
+// Live since 2026-12-06 (test mode 2026-12-05). Set false to noindex the page again.
+const INDEXABLE = true;
 
 const howToSteps = [
   { title: 'Open your image', text: 'Click Upload image, drop a file onto the dark workspace or paste a screenshot with Ctrl+V. JPG, PNG, WebP, GIF and BMP all work, at any size your browser can open. The picture fits itself to the screen and its width and height in pixels show in the left panel. Try a sample image loads a 1200 × 1200 test picture if you just want to see how it works.' },
