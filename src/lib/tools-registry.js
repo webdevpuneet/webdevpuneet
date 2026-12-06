@@ -1102,7 +1102,7 @@ export const TOOLS = [
     extended:   false,
     status:     'live', // test mode 2026-12-05, live 2026-12-06
     created:    '2026-12-05',
-    lastmod:    '2026-12-05',
+    lastmod:    '2026-12-06',
     hasUpdates: false,
   },
   {

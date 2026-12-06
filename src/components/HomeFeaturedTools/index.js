@@ -7,23 +7,26 @@ import f from './styles.module.css';
 
 /* Featured Tools (home page, above Latest From the Blog, added 2026-12-05).
    Picks the 6 freshest LIVE tools, where freshness is the later of `created` and `lastmod` in tools-registry.js.
-   Order: newly created tools first (newest created in front), then older tools that were updated recently.
+   Order: newest created first, so a new tool always leads; an older tool brought in by a recent update sits by its creation date.
    Test-mode tools are not live, so they appear only once their status is 'live'. Bump a tool's lastmod on a real
    update to bring it back here. Ties keep the later registry position first (newer entries are added lower down). */
 const fmt = d => new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+const DAY = 86400000;
+const days = (a, b) => (Date.parse(a) - Date.parse(b)) / DAY;
 
 function latestTools(count) {
   const items = LIVE_TOOLS
     .map((t, i) => {
       const created = t.created || t.lastmod || '';
-      const updated = t.lastmod && t.lastmod > created ? t.lastmod : null;
+      // Counts as an update only when it came well after the launch (fixes in a tool's first two weeks don't)
+      const updated = t.lastmod && created && days(t.lastmod, created) > 14 ? t.lastmod : null;
       return { t, i, created, updated, fresh: updated || created };
     })
     .filter(x => x.t.slug !== 'ui-snippets' && x.fresh);
+  // The 6 freshest (newest created or updated), then shown newest-created first so a new tool always leads
   const picked = items.sort((a, b) => b.fresh.localeCompare(a.fresh) || b.i - a.i).slice(0, count);
-  // Newly created tools in front, then updated ones
-  const isNew = x => !x.updated;
-  picked.sort((a, b) => (isNew(b) - isNew(a)) || b.fresh.localeCompare(a.fresh) || b.i - a.i);
+  picked.sort((a, b) => b.created.localeCompare(a.created) || b.fresh.localeCompare(a.fresh) || b.i - a.i);
   return picked.map(({ t, created, updated }) => ({
     ...t,
     label: updated ? `Updated ${fmt(updated)}` : `Added ${fmt(created)}`,

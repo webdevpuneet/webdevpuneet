@@ -5,8 +5,8 @@ import ImageToolsTopNav from '@/components/ImageToolsTopNav';
 import PlaygroundTopAd from '@/components/PlaygroundTopAd';
 
 /* ─────────────────────────────────────────────────────────────
-   Image Slicer: drag guides out of the rulers (top ruler = vertical
-   cut, left ruler = horizontal cut) and every cell between them
+   Image Slicer: drag guides out of the rulers like in Photoshop (top ruler =
+   horizontal guide, left ruler = vertical guide) and every cell between them
    becomes its own image. Everything runs in the browser.
 ───────────────────────────────────────────────────────────── */
 
@@ -418,7 +418,8 @@ export default function ImageSlicerTool() {
       if (Math.abs(p - size / 2) * z <= SNAP_PX) p = size / 2;
       p = Math.round(p);
       const r = vpRef.current.getBoundingClientRect();
-      const overRuler = axis === 'v' ? ev.clientY < r.top : ev.clientX < r.left;
+      // Dropped back onto a ruler (either one) removes the guide, as in Photoshop
+      const overRuler = ev.clientY < r.top || ev.clientX < r.left;
       removing = overRuler || p <= 0 || p >= size;
       lastPos = p;
       setLive(l => ({ ...l, [axis]: l[axis].map(g => (g.id === id ? { ...g, pos: p } : g)) }));
@@ -697,7 +698,7 @@ export default function ImageSlicerTool() {
                     ))}
                   </div>
                 ))}
-                {!layout.v.length && !layout.h.length && <p className={s.hint}>Drag from the top ruler for a vertical cut and from the left ruler for a horizontal cut. Drag a guide back onto a ruler to remove it.</p>}
+                {!layout.v.length && !layout.h.length && <p className={s.hint}>Drag down from the top ruler for a horizontal cut and right from the left ruler for a vertical cut, as in Photoshop. Drag a guide back onto a ruler to remove it.</p>}
               </section>
 
               <section className={s.panel}>
@@ -769,14 +770,14 @@ export default function ImageSlicerTool() {
             <canvas
               ref={topRef}
               className={`${s.ruler} ${s.rulerTop}`}
-              onPointerDown={e => startDrag(e, 'v')}
-              title={img ? 'Drag down to add a vertical guide' : undefined}
+              onPointerDown={e => startDrag(e, 'h')}
+              title={img ? 'Drag down to add a horizontal guide' : undefined}
             />
             <canvas
               ref={leftRef}
               className={`${s.ruler} ${s.rulerLeft}`}
-              onPointerDown={e => startDrag(e, 'h')}
-              title={img ? 'Drag right to add a horizontal guide' : undefined}
+              onPointerDown={e => startDrag(e, 'v')}
+              title={img ? 'Drag right to add a vertical guide' : undefined}
             />
             <div
               ref={vpRef}
