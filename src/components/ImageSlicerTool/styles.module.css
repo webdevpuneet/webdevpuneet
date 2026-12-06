@@ -190,3 +190,40 @@
   .modalBack { padding: 10px; }
   .summary { margin-left: 0; }
 }
+
+/* ── Quick add (+ where the pointer rests on the image) ── */
+.quick { position: absolute; z-index: 6; width: 0; height: 0; }
+.quickPlus {
+  position: absolute; left: -12px; top: -12px; width: 24px; height: 24px; padding: 0; margin: 0;
+  border-radius: 50%; border: 1.5px solid rgba(255,255,255,.85);
+  background: rgba(14,165,233,.22); /* mostly see-through, so the image shows clearly; no blur */
+  color: #fff; line-height: 0;
+  display: grid; place-items: center;
+  /* No blur anywhere: a crisp 1px dark outline instead of a soft shadow keeps it visible on light images */
+  cursor: pointer; box-shadow: 0 0 0 1px rgba(15,23,42,.45); animation: quickPop .16s ease-out;
+  transition: background .12s, transform .12s;
+}
+.quickPlus svg { display: block; overflow: visible; }
+.quickPlus svg .edge { stroke: rgba(15,23,42,.55); } /* thin dark edge under the white plus, no blur */
+.quickPlus:hover, .quickPlus[aria-expanded="true"] { background: rgba(2,132,199,.55); transform: scale(1.08); }
+.quickPlus:focus-visible { outline: 2px solid #f472b6; outline-offset: 2px; }
+@keyframes quickPop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.quickMenu {
+  position: absolute; left: 18px; top: 14px; min-width: 200px; padding: 4px;
+  display: flex; flex-direction: column; gap: 2px;
+  background: #0f172a; border: 1px solid #334155; border-radius: 10px; box-shadow: 0 12px 30px rgba(0,0,0,.5);
+  animation: quickPop .14s ease-out; transform-origin: top left;
+}
+.quickFlipX { left: auto; right: 18px; }
+.quickFlipY { top: auto; bottom: 14px; }
+.quickItem {
+  display: flex; align-items: center; gap: 9px; width: 100%; padding: 7px 10px;
+  background: none; border: none; border-radius: 7px; color: #e2e8f0; cursor: pointer; text-align: left;
+  font: 600 12.5px system-ui, sans-serif; white-space: nowrap;
+}
+.quickItem:hover, .quickItem:focus-visible { background: #1e293b; outline: none; }
+.quickItem em { margin-left: auto; padding-left: 12px; font-style: normal; font: 500 11px var(--font-mono); color: #7dd3fc; }
+.quickIcon { width: 14px; text-align: center; color: #38bdf8; }
+.quickLine { position: absolute; z-index: 4; pointer-events: none; }
+.quickLineH { height: 0; border-top: 1.5px dashed #f472b6; }
+.quickLineV { width: 0; border-left: 1.5px dashed #f472b6; }

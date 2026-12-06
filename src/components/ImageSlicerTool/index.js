@@ -226,6 +226,9 @@ export default function ImageSlicerTool() {
   const [scroll, setScroll] = useState({ x: 0, y: 0 });
   const [hover, setHover] = useState(null);       // image coords of the pointer
   const [dragTip, setDragTip] = useState(null);   // { x, y, text, remove }
+  // Quick add: rest the pointer on the image and a small + appears; it opens a Horizontal / Vertical cut menu
+  const [quick, setQuick] = useState(null);        // { x, y (image px), cx, cy (client px), open }
+  const [quickPreview, setQuickPreview] = useState(null); // 'h' | 'v' | 'both' while a menu item is hovered
   const [showSizes, setShowSizes] = useState(true);
   const [hoverSlice, setHoverSlice] = useState(-1);
   const [dropping, setDropping] = useState(false);
@@ -251,6 +254,9 @@ export default function ImageSlicerTool() {
   const leftRef = useRef(null);
   const anchorRef = useRef(null);  // keep a point under the cursor while zooming
   const fitPending = useRef(false);
+  // Stays true until the user zooms by hand: the image then re-fits whenever the canvas changes size
+  // (the toolbar and ad appear after an image loads, which made the first fit too tall)
+  const autoFit = useRef(true);
 
   /* ── Geometry ── */
   const W = img?.w || 0, H = img?.h || 0;
@@ -261,6 +267,12 @@ export default function ImageSlicerTool() {
   const offY = (contentH - stageH) / 2;
 
   // Latest values for window-level pointer handlers
+  const quickRef = useRef(null);
+  quickRef.current = quick;
+  const restTimer = useRef(null);
+  const draggingRef = useRef(false);
+  const tapRef = useRef(null);
+  useEffect(() => () => clearTimeout(restTimer.current), []);
   const live = useRef({});
   live.current = { zoom, offX, offY, W, H, layout };
 
@@ -340,16 +352,19 @@ export default function ImageSlicerTool() {
   }, [W, H, vp.w, vp.h]);
 
   useEffect(() => {
-    if (fitPending.current && W && vp.w) {
+    if (!W || !vp.w) return;
+    if (fitPending.current || autoFit.current) {
+      if (fitPending.current) autoFit.current = true;
       fitPending.current = false;
       setZoom(fitZoom());
       if (vpRef.current) { vpRef.current.scrollLeft = 0; vpRef.current.scrollTop = 0; }
     }
-  }, [W, vp.w, fitZoom]);
+  }, [W, vp.w, vp.h, fitZoom]);
 
   const zoomTo = useCallback((z, clientX, clientY) => {
     const el = vpRef.current;
     const nz = clamp(z, MIN_ZOOM, MAX_ZOOM);
+    autoFit.current = false;
     if (el) {
       const r = el.getBoundingClientRect();
       const sx = clientX == null ? el.clientWidth / 2 : clientX - r.left;
@@ -405,6 +420,9 @@ export default function ImageSlicerTool() {
     const snapshot = live.current.layout;
     const id = existingId ?? nid();
     const isNew = existingId == null;
+    draggingRef.current = true;
+    clearTimeout(restTimer.current);
+    setQuick(null); setQuickPreview(null);
     const before = isNew ? null : snapshot[axis].find(g => g.id === id)?.pos;
     if (isNew) setLive(l => ({ ...l, [axis]: [...l[axis], { id, pos: NaN }] }));
     setSelected({ axis, id });
@@ -429,6 +447,7 @@ export default function ImageSlicerTool() {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       window.removeEventListener('pointercancel', up);
+      draggingRef.current = false;
       setDragTip(null);
       if (removing || lastPos == null || Number.isNaN(lastPos)) {
         setLive(l => ({ ...l, [axis]: l[axis].filter(g => g.id !== id) }));
@@ -510,6 +529,7 @@ export default function ImageSlicerTool() {
     if (!img) return undefined;
     const onKey = e => {
       if (slicesOpen) { if (e.key === 'Escape') setSlicesOpen(false); return; }
+      if (e.key === 'Escape' && quickRef.current) { setQuick(null); setQuickPreview(null); return; }
       const t = e.target;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
       const mod = e.ctrlKey || e.metaKey;
@@ -590,7 +610,52 @@ export default function ImageSlicerTool() {
   const onVpMove = e => {
     if (!img) return;
     const x = posFrom(e, 'v'), y = posFrom(e, 'h');
+    const inImg = x > 0 && x < W && y > 0 && y < H;
     setHover(x >= 0 && x <= W && y >= 0 && y <= H ? { x: Math.round(x), y: Math.round(y) } : null);
+    // Quick-add +: appears where the mouse rests on the image, stays while the pointer is near it
+    if (draggingRef.current || e.pointerType !== 'mouse') return;
+    const q = quickRef.current;
+    if (q?.open) return;
+    if (q) {
+      if (Math.hypot(e.clientX - q.cx, e.clientY - q.cy) <= 44) return;
+      setQuick(null);
+    }
+    clearTimeout(restTimer.current);
+    if (!inImg || e.buttons || e.target.closest?.('[role="separator"]')) return;
+    const pt = { x: Math.round(x), y: Math.round(y), cx: e.clientX, cy: e.clientY, open: false };
+    restTimer.current = setTimeout(() => setQuick(pt), 450);
+  };
+  // Touch: no hover, so a tap on the image opens the same menu straight away
+  const onVpDown = e => {
+    if (e.target === e.currentTarget || e.target.dataset?.stage) {
+      setSelected(null);
+      if (quickRef.current) { setQuick(null); setQuickPreview(null); }
+      tapRef.current = e.pointerType !== 'mouse' ? { cx: e.clientX, cy: e.clientY } : null;
+    }
+  };
+  const onVpUp = e => {
+    const t = tapRef.current;
+    tapRef.current = null;
+    if (!t || !img || Math.hypot(e.clientX - t.cx, e.clientY - t.cy) > 8) return;
+    const x = posFrom(e, 'v'), y = posFrom(e, 'h');
+    if (x > 0 && x < W && y > 0 && y < H) setQuick({ x: Math.round(x), y: Math.round(y), cx: e.clientX, cy: e.clientY, open: true });
+  };
+  const quickAdd = which => {
+    const q = quickRef.current;
+    if (!q) return;
+    const add = [];
+    if (which !== 'v' && q.y > 0 && q.y < H) add.push(['h', q.y]);
+    if (which !== 'h' && q.x > 0 && q.x < W) add.push(['v', q.x]);
+    if (add.length) {
+      const ids = add.map(() => nid());
+      change(l => {
+        const next = { ...l };
+        add.forEach(([axis, pos], i) => { next[axis] = [...next[axis], { id: ids[i], pos }]; });
+        return next;
+      });
+      setSelected({ axis: add[0][0], id: ids[0] });
+    }
+    setQuick(null); setQuickPreview(null);
   };
   const thumbBox = 150;
   const previewCols = cols.length > 0 && cols.length <= 6 ? cols.length : 0;
@@ -750,7 +815,7 @@ export default function ImageSlicerTool() {
                 <button type="button" className={s.tbBtn} onClick={() => zoomTo(zoom / 1.25)} aria-label="Zoom out">−</button>
                 <span className={s.zoomVal}>{Math.round(zoom * 100)}%</span>
                 <button type="button" className={s.tbBtn} onClick={() => zoomTo(zoom * 1.25)} aria-label="Zoom in">+</button>
-                <button type="button" className={s.tbBtn} onClick={() => { const el = vpRef.current; setZoom(fitZoom()); if (el) { el.scrollLeft = 0; el.scrollTop = 0; } }}>Fit</button>
+                <button type="button" className={s.tbBtn} onClick={() => { const el = vpRef.current; autoFit.current = true; setZoom(fitZoom()); if (el) { el.scrollLeft = 0; el.scrollTop = 0; } }}>Fit</button>
                 <button type="button" className={s.tbBtn} onClick={() => zoomTo(1)}>100%</button>
               </div>
               <label className={s.toggle}><input type="checkbox" checked={showSizes} onChange={e => setShowSizes(e.target.checked)} /> Show sizes</label>
@@ -784,8 +849,9 @@ export default function ImageSlicerTool() {
               className={`${s.viewport} ${dropping ? s.viewportDrop : ''}`}
               onScroll={e => setScroll({ x: e.currentTarget.scrollLeft, y: e.currentTarget.scrollTop })}
               onPointerMove={onVpMove}
-              onPointerLeave={() => setHover(null)}
-              onPointerDown={e => { if (e.target === e.currentTarget || e.target.dataset?.stage) setSelected(null); }}
+              onPointerLeave={() => { setHover(null); clearTimeout(restTimer.current); if (quickRef.current && !quickRef.current.open) setQuick(null); }}
+              onPointerDown={onVpDown}
+              onPointerUp={onVpUp}
               onDragOver={e => { e.preventDefault(); setDropping(true); }}
               onDragLeave={() => setDropping(false)}
               onDrop={onDrop}
@@ -825,6 +891,49 @@ export default function ImageSlicerTool() {
                       );
                     })}
                   </div>
+                  {/* Quick add: + at the rested pointer, menu with Horizontal / Vertical / Both, dashed preview of the choice */}
+                  {quick && (() => {
+                    const px = offX + quick.x * zoom, py = offY + quick.y * zoom;
+                    const flipX = px - scroll.x > vp.w - 230, flipY = py - scroll.y > vp.h - 150;
+                    return (
+                      <>
+                        {(quickPreview === 'h' || quickPreview === 'both') && <div className={`${s.quickLine} ${s.quickLineH}`} style={{ left: offX, top: py, width: stageW }} />}
+                        {(quickPreview === 'v' || quickPreview === 'both') && <div className={`${s.quickLine} ${s.quickLineV}`} style={{ left: px, top: offY, height: stageH }} />}
+                        <div className={s.quick} style={{ left: px, top: py }} onPointerDown={e => e.stopPropagation()} onPointerUp={e => e.stopPropagation()}>
+                          <button
+                            type="button"
+                            className={s.quickPlus}
+                            aria-label={`Add a cut line at ${quick.x}, ${quick.y}`}
+                            aria-haspopup="menu"
+                            aria-expanded={quick.open}
+                            title="Add a cut line here"
+                            onClick={() => setQuick(q => (q ? { ...q, open: !q.open } : q))}
+                          >
+                            {/* Drawn plus, so it sits exactly in the centre (a text "+" is offset by the font's own spacing) */}
+                            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path className={s.edge} d="M6 1v10M1 6h10" strokeWidth="3.4" strokeLinecap="round" /><path d="M6 1v10M1 6h10" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+                          </button>
+                          {quick.open && (
+                            <div className={`${s.quickMenu} ${flipX ? s.quickFlipX : ''} ${flipY ? s.quickFlipY : ''}`} role="menu" onMouseLeave={() => setQuickPreview(null)}>
+                              {[['h', 'Horizontal cut', `Y ${quick.y}`, '━'], ['v', 'Vertical cut', `X ${quick.x}`, '┃'], ['both', 'Both', `${quick.x}, ${quick.y}`, '╋']].map(([k, label, pos, icon], i) => (
+                                <button
+                                  key={k}
+                                  type="button"
+                                  role="menuitem"
+                                  className={s.quickItem}
+                                  autoFocus={i === 0}
+                                  onMouseEnter={() => setQuickPreview(k)}
+                                  onFocus={() => setQuickPreview(k)}
+                                  onClick={() => quickAdd(k)}
+                                >
+                                  <span className={s.quickIcon} aria-hidden="true">{icon}</span>{label}<em>{pos} px</em>
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </>
+                    );
+                  })()}
                   {/* Guides span the whole workspace, like in a design app */}
                   {layout.v.filter(g => !Number.isNaN(g.pos)).map(g => {
                     const out = g.pos <= 0 || g.pos >= W;
