@@ -1,18 +1,19 @@
 const cssNativeCarouselScrollMarkers = {
   id: 'css-native-carousel-scroll-markers',
   title: 'CSS Carousel Without JavaScript: scroll-marker Dots',
-  lastmod: '2026-11-21',
+  lastmod: '2026-12-15',
   category: 'carousels',
   html: `<section class="nc-stage">
   <h1 class="nc-title">Weekend trips, no JavaScript</h1>
   <div class="nc-frame">
-    <ul class="nc-carousel" aria-label="Weekend trip ideas" tabindex="0">
+    <ul class="nc-carousel" aria-label="Weekend trip ideas" tabindex="0" data-autoplay="4000">
       <li class="nc-slide" style="--h:18"><span>01</span><h2>Lake District</h2><p>Two nights, one ferry, zero traffic.</p></li>
       <li class="nc-slide" style="--h:350"><span>02</span><h2>Isle of Skye</h2><p>Fairy pools and a very long drive.</p></li>
       <li class="nc-slide" style="--h:150"><span>03</span><h2>Peak District</h2><p>Hill walks and a pub at the end.</p></li>
       <li class="nc-slide" style="--h:285"><span>04</span><h2>Cornish Coast</h2><p>Cliff paths, pasties and surf.</p></li>
       <li class="nc-slide" style="--h:215"><span>05</span><h2>Norfolk Broads</h2><p>Slow boats and wide skies.</p></li>
     </ul>
+    <span class="nc-pause" id="ncPause" aria-hidden="true">Paused</span>
     <div class="nc-fallback" hidden>
       <button type="button" data-dir="-1" aria-label="Previous slide">&#8592;</button>
       <button type="button" data-dir="1" aria-label="Next slide">&#8594;</button>
@@ -29,7 +30,9 @@ body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#0f142
 .nc-carousel{list-style:none;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;border-radius:20px;scrollbar-width:none;anchor-name:--nc;scroll-marker-group:after}
 .nc-carousel::-webkit-scrollbar{display:none}
 .nc-carousel:focus-visible{outline:3px solid #7dd3fc;outline-offset:4px}
-.nc-slide{flex:0 0 100%;scroll-snap-align:center;min-height:280px;padding:34px 76px;border-radius:20px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;background:linear-gradient(145deg,hsl(var(--h) 70% 38%),hsl(calc(var(--h) + 40) 75% 22%))}
+.nc-slide{position:relative;overflow:hidden;flex:0 0 100%;scroll-snap-align:center;min-height:280px;padding:34px 76px;border-radius:20px;box-shadow:0 18px 50px rgb(0 0 0 / .35),inset 0 0 0 1px rgb(255 255 255 / .1);display:flex;flex-direction:column;justify-content:flex-end;gap:6px;background:linear-gradient(145deg,hsl(var(--h) 70% 38%),hsl(calc(var(--h) + 40) 75% 22%))}
+.nc-slide::before{content:'';position:absolute;width:340px;height:340px;right:-80px;top:-120px;border-radius:50%;background:radial-gradient(circle,rgb(255 255 255 / .24),transparent 65%);pointer-events:none}
+.nc-slide>*{position:relative}
 .nc-slide span{font:700 14px/1 ui-monospace,Menlo,monospace;letter-spacing:.2em;opacity:.7}
 .nc-slide h2{font-size:clamp(26px,5vw,38px);line-height:1.1}
 .nc-slide p{opacity:.85;font-size:17px}
@@ -54,16 +57,25 @@ body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:#0f142
 .nc-fallback button:hover{background:#7dd3fc;color:#0f1420}
 .nc-fallback button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .nc-note{margin-top:18px;text-align:center;font-size:14px;color:#9aa6c4}
-@media (prefers-reduced-motion:reduce){.nc-carousel{scroll-behavior:auto}.nc-slide::scroll-marker{transition:none}}`,
+/* Slides fade and scale as they scroll into view (scroll-driven animation, no JS) */
+@supports (animation-timeline:view()){
+  .nc-slide{animation:nc-focus linear both;animation-timeline:view(inline)}
+  @keyframes nc-focus{0%,100%{opacity:.35;transform:scale(.93)}50%{opacity:1;transform:scale(1)}}
+}
+.nc-pause{position:absolute;top:14px;right:14px;z-index:2;font-size:11px;font-weight:600;letter-spacing:.04em;color:#fff;background:rgb(15 20 32 / .6);padding:4px 11px;border-radius:99px;backdrop-filter:blur(6px);opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .2s;pointer-events:none}
+.nc-frame.is-paused .nc-pause{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.nc-slide{animation:none;opacity:1;transform:none}.nc-carousel{scroll-behavior:auto}.nc-slide::scroll-marker{transition:none}}`,
 
-  js: `// The carousel itself needs no script. This only runs where ::scroll-button is NOT supported,
-// so older browsers still get working previous / next buttons.
-var native = CSS.supports('selector(::scroll-button(*))') && CSS.supports('selector(::scroll-marker)');
+  js: `var track = document.querySelector('.nc-carousel');
+var frame = document.querySelector('.nc-frame');
 var note = document.getElementById('ncNote');
+
+// The carousel itself needs no script. This part only adds fallback buttons where
+// ::scroll-button is NOT supported, so older browsers still get previous / next.
+var native = CSS.supports('selector(::scroll-button(*))') && CSS.supports('selector(::scroll-marker)');
 if (native) {
   note.textContent = 'Arrows and dots are generated by CSS (::scroll-button and ::scroll-marker).';
 } else {
-  var track = document.querySelector('.nc-carousel');
   var fb = document.querySelector('.nc-fallback');
   fb.hidden = false;
   note.textContent = 'This browser has no native carousel pseudo-elements yet, so a small fallback is active.';
@@ -72,14 +84,40 @@ if (native) {
     if (!b) return;
     track.scrollBy({ left: track.clientWidth * Number(b.dataset.dir), behavior: 'smooth' });
   });
+}
+
+// Optional autoplay: remove data-autoplay from the list to turn it off.
+// It pauses on hover, keyboard focus, touch and while the tab is hidden.
+var delay = Number(track.dataset.autoplay);
+var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (delay && !reduce) {
+  var timer, hovered = false, focused = false, touching = false;
+  var advance = function () {
+    var atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+    track.scrollTo({ left: atEnd ? 0 : track.scrollLeft + track.clientWidth, behavior: 'smooth' });
+  };
+  var sync = function () {
+    clearInterval(timer);
+    var paused = hovered || focused || touching || document.hidden;
+    frame.classList.toggle('is-paused', hovered || focused);
+    if (!paused) timer = setInterval(advance, delay);
+  };
+  frame.addEventListener('mouseenter', function () { hovered = true; sync(); });
+  frame.addEventListener('mouseleave', function () { hovered = false; sync(); });
+  frame.addEventListener('focusin', function () { focused = true; sync(); });
+  frame.addEventListener('focusout', function () { focused = false; sync(); });
+  track.addEventListener('touchstart', function () { touching = true; sync(); }, { passive: true });
+  track.addEventListener('touchend', function () { touching = false; sync(); });
+  document.addEventListener('visibilitychange', sync);
+  sync();
 }`,
 
   seo: {
     title: 'CSS Carousel Without JavaScript: scroll-marker Dots',
-    description: `Free CSS-only carousel with native prev/next arrows and dot indicators built from ::scroll-button and ::scroll-marker, plus a snap fallback. Copy the code.`,
+    description: `Free CSS carousel with native arrows and dots from ::scroll-button and ::scroll-marker, scroll-driven slide effects and autoplay that pauses on hover. Copy it.`,
     about: {
       title: 'A Carousel Built From CSS Pseudo-Elements, Not a Library',
-      description: `Chrome now builds carousel controls for you. Give a scroll container \`scroll-marker-group\` and the browser generates a dot for every slide, marks the one in view, and adds previous and next buttons you can style like any other element. This snippet is a five-slide travel carousel that uses exactly that, with no slider library and no script on the happy path.
+      description: `Chrome now builds carousel controls for you. Give a scroll container \`scroll-marker-group\` and the browser generates a dot for every slide, marks the one in view, and adds previous and next buttons you can style like any other element. This snippet is a five-slide travel carousel that uses exactly that, with no slider library. Slides fade and scale as they scroll into view using a scroll-driven animation, and an optional autoplay pauses on hover and focus.
 
 **Dots from ::scroll-marker**
 
@@ -93,9 +131,17 @@ Each \`.nc-slide::scroll-marker\` becomes one dot inside the group that \`scroll
 
 The track is a flex row with \`scroll-snap-type: x mandatory\` and each slide snaps to centre. Touch swipe, trackpad, arrow keys and wheel all work without any handler, and \`overscroll-behavior-x: contain\` stops the page from navigating back on a hard swipe.
 
+**Optional autoplay that pauses**
+
+Add \`data-autoplay="4000"\` to the list and a few lines of script advance one page every four seconds, looping back to the first slide. Hovering, keyboard focus, touching the track or switching tabs pauses it, and a small "Paused" pill appears. People who prefer reduced motion never get autoplay. Remove the attribute and the carousel is fully manual.
+
+**Scroll-driven slide effects**
+
+\`animation-timeline: view(inline)\` ties each slide's opacity and scale to its position in the scrollport, so the slide in view is sharp and its neighbours fade back. It runs on the compositor and needs no scroll listener.
+
 **Fallback for other browsers**
 
-A short script tests \`CSS.supports('selector(::scroll-button(*))')\`. Where it fails, two ordinary buttons appear and call \`scrollBy\`. The slides, snapping and swiping still work everywhere, so nothing breaks while support spreads.
+A short script tests \`CSS.supports('selector(::scroll-button(*))')\`. Where it fails, two ordinary buttons appear and call \`scrollBy\`; browsers without scroll-driven animations just skip the fade. The slides, snapping and swiping still work everywhere, so nothing breaks while support spreads.
 
 **Customising**
 
@@ -110,6 +156,7 @@ The generated buttons and dots are real focusable controls, the arrows are annou
       { title: "Turn on the generated dots", text: "Add scroll-marker-group: after to the list and a ::scroll-marker with content: \"\" to each slide. Chrome creates one dot per slide and fills :target-current for the one in view." },
       { title: "Turn on the generated arrows", text: "Style ::scroll-button(inline-start) and (inline-end). Put the spoken name after a slash in content, as in content: \"→\" / \"Next slide\"." },
       { title: "Pin the arrows to the track", text: "Name the list with anchor-name: --nc, then use position-anchor and top: anchor(center) so the buttons sit over the edges without a wrapper." },
+      { title: "Pause on hover (optional autoplay)", text: "With data-autoplay on the list the carousel advances itself. Hover or focus it and a Paused pill appears and the timer stops; leave and it carries on. Delete the attribute for manual only." },
       { title: "Keep the fallback script", text: "It tests CSS.supports for ::scroll-button and, only if that fails, reveals two ordinary buttons that call scrollBy by one container width." },
       { title: "Show more than one slide", text: "Change flex: 0 0 100% to 0 0 calc(50% - 8px) for two slides at a time and keep scroll-snap-align on each." },
     ] },
@@ -121,6 +168,8 @@ The generated buttons and dots are real focusable controls, the arrows are annou
       { title: 'Scroll snap motion', text: `Swipe, wheel, keys and trackpad work with no event handlers.` },
       { title: 'Anchor-positioned controls', text: `Arrows are pinned to the track with position-anchor, not wrapper hacks.` },
       { title: 'Feature-detected fallback', text: `Two buttons appear only where CSS.supports fails.` },
+      { title: 'Autoplay that pauses', text: `Optional timer stops on hover, focus, touch and hidden tabs, with a Paused pill.` },
+      { title: 'Scroll-driven effects', text: `Slides fade and scale as they enter view with animation-timeline: view().` },
       { title: 'Reduced motion', text: `Smooth scrolling and dot transitions switch off for users who ask.` },
     ],
     useCases: [
@@ -136,7 +185,7 @@ The generated buttons and dots are real focusable controls, the arrows are annou
       { q: 'How do I show more than one slide?', a: `Change the slide's flex-basis from 100% to 50% or 33.33% (subtract the gap), and keep scroll-snap-align on each slide. The dots then represent each slide, so consider fewer slides or grouping them.` },
     ],
     aiPrompt: {
-      paragraph: `Paste this snippet into an AI coding assistant and ask it to explain how ::scroll-marker, :target-current and ::scroll-button work and why the fallback is feature-detected. Useful follow-ups: show three slides at once on desktop, move the dots above the track, or add an autoplay that pauses on hover and focus. Ask it to keep the alt text on the arrow content values.`,
+      paragraph: `Paste this snippet into an AI coding assistant and ask it to explain how ::scroll-marker, :target-current and ::scroll-button work and why the fallback is feature-detected. Useful follow-ups: show three slides at once on desktop, move the dots above the track, or change the autoplay interval and add a progress bar. Ask it to keep the alt text on the arrow content values.`,
       prompt: `Build a carousel with no JavaScript carousel logic, using the CSS scroll-marker and scroll-button features, in plain HTML and CSS plus a tiny feature-detect script.
 
 Requirements:
@@ -144,6 +193,8 @@ Requirements:
 - On the scroll container set scroll-marker-group: after and style ::scroll-marker-group as a centred flex row. Give each slide a ::scroll-marker (content '') as a small dot, and use :target-current to stretch the active dot into a wider pill with a transition.
 - Add ::scroll-button(inline-start) and ::scroll-button(inline-end) with arrow content plus a slash alt text ("Previous slide", "Next slide"), round styling, :hover, :disabled, and anchor positioning (anchor-name on the track, position-anchor and top: anchor(center)) so they sit over the left and right edges.
 - Script: if CSS.supports('selector(::scroll-button(*))') is false, unhide two normal fallback buttons that call scrollBy by one container width; otherwise show a note that the controls are native.
+- Slides fade and scale as they scroll into view using animation-timeline: view(inline) inside @supports.
+- Optional autoplay via a data-autoplay millisecond attribute: advance one page per interval, loop to the start, pause on mouseenter, focusin and touch, pause while document.hidden, show a Paused pill, and never run under prefers-reduced-motion.
 - Respect prefers-reduced-motion and work at phone width.`,
     },
   },
