@@ -207,7 +207,7 @@
 <!-- /wp:html -->
 
 <!-- wp:paragraph -->
-<p><strong>How it works:</strong> one <code>discountAmount()</code> function handles all three coupon types — a percentage of the subtotal, a flat amount clamped so it can never exceed the subtotal and produce a negative price, and a shipping offset — with each code in a <code>CODES</code> map declaring its own type and value, so adding a coupon is a one-line data change. Validation is ordered and specific: empty field, already applied, or not recognised each get their own message rather than a generic failure. And codes are normalised with <code>trim().toUpperCase()</code> before lookup, so " save20 " and "Save20" both resolve — which removes the single most common reason a perfectly valid code "doesn't work."</p>
+<p><strong>How it works:</strong> one <code>discountAmount()</code> function handles all three coupon types — a percentage of the subtotal, a flat amount clamped so it can never exceed the subtotal and produce a negative price, and a shipping offset — with each code in a <code>CODES</code> map declaring its own type and value, so adding a coupon is a one-line data change. Validation is ordered and specific: an empty field, an already-applied code and an unrecognised code each get their own message rather than a generic failure. And codes are normalised with <code>trim().toUpperCase()</code> before lookup, so " save20 " and "Save20" both resolve — which removes the single most common reason a perfectly valid code "doesn't work."</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
@@ -259,7 +259,7 @@
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
-<p><strong>Best for:</strong> the cart page, the checkout sidebar, and the review step before payment. <strong>Tip:</strong> show tax and shipping as their own lines from the start. Every unexplained increase between the cart and the final total is a reason to abandon, and unexpected fees at the last step top nearly every survey of why people abandon carts.</p>
+<p><strong>Best for:</strong> the cart page, the checkout sidebar, and the review step before payment. <strong>Tip:</strong> show tax and shipping as their own lines from the start. Every unexplained increase between the cart and the final total is a reason to leave, and unexpected fees at the last step top nearly every survey of why people abandon carts.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
