@@ -3,9 +3,9 @@
    on the first search. Every word of the query must appear in the name, the category or the library name. */
 
 const LIBS = [
-  { key: 'section', lib: 'Section templates', base: '/website-section-templates/' },
-  { key: 'email', lib: 'Email templates', base: '/email-templates/' },
-  { key: 'social', lib: 'Social posts', base: '/social-post-templates/' },
+  { key: 'section', lib: 'Section templates', base: '/website-section-templates/', dir: 'section-templates' },
+  { key: 'email', lib: 'Email templates', base: '/email-templates/', dir: 'email-templates' },
+  { key: 'social', lib: 'Social posts', base: '/social-post-templates/', dir: 'social-post-templates' },
 ];
 
 export async function loadContentIndex() {
@@ -17,8 +17,8 @@ export async function loadContentIndex() {
   const navData = nav.default || nav;
   const out = (snip.SNIPPET_SEARCH_INDEX || []).map(sn => ({ lib: 'UI snippets', name: sn.title, cat: sn.category.replace(/-/g, ' '), href: `/ui-snippets/${sn.id}/`, thumb: `/images/ui-snippets/previews/${sn.id}.png` }));
   for (const w of sites.default || sites) out.push({ lib: 'Website templates', name: w.name, cat: w.industry, href: `/website-builder/templates/${w.id}/`, thumb: `/images/website-templates/thumb/${w.id}.jpg` });
-  for (const { key, lib, base } of LIBS) {
-    for (const c of navData[key]?.categories || []) for (const it of c.items) out.push({ lib, name: it.name, cat: c.label, href: `${base}${it.id}/` });
+  for (const { key, lib, base, dir } of LIBS) {
+    for (const c of navData[key]?.categories || []) for (const it of c.items) out.push({ lib, name: it.name, cat: c.label, href: `${base}${it.id}/`, thumb: `/images/${dir}/previews/${it.id}.png` });
   }
   return out.map(t => ({ ...t, hay: `${t.name} ${t.cat} ${t.lib}`.toLowerCase(), lname: t.name.toLowerCase() }));
 }
