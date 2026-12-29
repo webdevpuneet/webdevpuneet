@@ -40,7 +40,6 @@ import GalleryTopAd from '@/components/GalleryTopAd';
 import { useAdFreeOnLoad } from '@/lib/use-ad-free';
 import ExportTester from './ExportTester';
 import EmbedModal from './EmbedModal';
-import SnippetSearch from './SnippetSearch';
 import { dbGetAll, dbPut, dbDelete, dbClear } from '@/lib/uiSnippetsDb';
 const SNIPPET_BY_ID = new Map(SNIPPETS.map(sn => [sn.id, sn]));
 
@@ -1032,9 +1031,6 @@ const HEADER_CATEGORIES = CATEGORIES
   .filter(c => c.id !== 'all' && !c.devOnly)
   .map(c => ({ id: c.id, label: c.label, count: VISIBLE_SNIPPETS.filter(sn => sn.category === c.id).length }))
   .filter(c => c.count > 0);
-// Category id -> label, for the toolbar search drop-down
-const CATEGORY_LABELS = new Map(CATEGORIES.map(c => [c.id, c.label]));
-const VISIBLE_SNIPPETS_NEWEST = freshestFirst(VISIBLE_SNIPPETS);
 // Header tag list for the strip's drop-down (same set the gallery's Tags column shows).
 const HEADER_TAGS = publishedTags(SNIPPETS).map(t => ({ id: t.id, label: t.label }));
 
@@ -2291,7 +2287,7 @@ export default function UiSnippetsTool({ initialSnippetId, isHome = false, initi
           if (el.style.getPropertyPriority(prop) === 'important') el.style.removeProperty(prop);
         });
         if (el.hasAttribute('data-uis-tool-section')) {
-          const h = 'calc(100dvh - var(--pnav-h, 25px))';
+          const h = 'calc(100dvh - var(--topnav-h) - var(--pnav-h, 25px))';
           if (el.style.height !== h) el.style.height = h;
         }
       });
@@ -2694,13 +2690,6 @@ export default function UiSnippetsTool({ initialSnippetId, isHome = false, initi
             {!activeIsCustom && activeSn && (
               <div className={s.previewNav}>
                 {refreshBtn}
-                <SnippetSearch
-                  snippets={sortOrder === 'newest' ? VISIBLE_SNIPPETS_NEWEST : VISIBLE_SNIPPETS}
-                  categoryLabels={CATEGORY_LABELS}
-                  activeId={activeId}
-                  activeCategory={activeSn?.category}
-                  onNavigate={navStart}
-                />
                 <a
                   className={s.navBtn}
                   href="/ui-snippets/"

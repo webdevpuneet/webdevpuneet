@@ -21,46 +21,29 @@ function pushAd() {
   try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (_) {}
 }
 
-// 300×600 half-page ad — the sticky column beside the SEO content (features, about…).
-// AdSense unit "content-right-sticky" (slot 2059770203); fixed size, not "auto".
-// At 1500px and below (SeoSection stacks the column under the content: tablets and phones) a
-// fixed 300px ad would sit small in a wide column, so those screens get the full-width
-// responsive unit (the same slot as the page-bottom AdSlot) instead. The choice is made once
-// per page view, before the ad is requested.
+// The ad block after the SEO content (features, about…) on tablets and phones. Wide screens get nothing here: the
+// site-wide right rail (components/RightRailAd) is their side ad. The choice is made once per page view.
 export function AdSlot300x600() {
   const ADS_ENABLED = useAdsEnabled();
-  const [wide, setWide] = useState(null);
+  const [narrow, setNarrow] = useState(false);
   useEffect(() => {
-    setWide(window.matchMedia('(min-width: 1501px)').matches);
+    setNarrow(!window.matchMedia('(min-width: 1200px)').matches);
   }, []);
   useEffect(() => {
-    if (ADS_ENABLED && wide !== null) pushAd();
-  }, [ADS_ENABLED, wide]);
+    if (ADS_ENABLED && narrow) pushAd();
+  }, [ADS_ENABLED, narrow]);
 
-  if (!ADS_ENABLED || wide === null) return null;
-
-  if (!wide) {
-    return (
-      <div className={styles.adSlot300WrapFull}>
-        <ins
-          className="adsbygoogle"
-          style={{ display: 'block' }}
-          data-ad-client="ca-pub-2762737943861458"
-          data-ad-slot="5223917455"
-          data-ad-format="auto"
-          data-full-width-responsive="true"
-        />
-      </div>
-    );
-  }
+  if (!ADS_ENABLED || !narrow) return null;
 
   return (
-    <div className={styles.adSlot300Wrap}>
+    <div className={styles.adSlot300WrapFull}>
       <ins
         className="adsbygoogle"
-        style={{ display: 'inline-block', width: '300px', height: '600px' }}
+        style={{ display: 'block' }}
         data-ad-client="ca-pub-2762737943861458"
-        data-ad-slot="2059770203"
+        data-ad-slot="5223917455"
+        data-ad-format="auto"
+        data-full-width-responsive="true"
       />
     </div>
   );

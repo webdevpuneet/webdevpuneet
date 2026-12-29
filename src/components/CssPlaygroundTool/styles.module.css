@@ -2,7 +2,7 @@
 .wrap {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: calc(100vh - var(--topnav-h));
   overflow: hidden;
   background: var(--bg);
   color: var(--text);

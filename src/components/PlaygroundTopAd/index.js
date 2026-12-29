@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ADS_ENABLED } from '@/lib/ads-config';
+import { ADS_ENABLED, TOP_AD_ENABLED } from '@/lib/ads-config';
 import { useAdFreeOnLoad } from '@/lib/use-ad-free';
 import { useIsNotFound } from '@/lib/not-found-state';
 import s from './styles.module.css';
@@ -83,7 +83,7 @@ export default function PlaygroundTopAd({ className = '', inline = false }) {
   const [noFit, setNoFit] = useState(false); // the column is narrower than the smallest banner
   const adFree = useAdFreeOnLoad();
   const onNoFit = useCallback((v) => setNoFit(!!v), []);
-  if (!ADS_ENABLED || notFound || adFree) return null;
+  if (!ADS_ENABLED || !TOP_AD_ENABLED || notFound || adFree) return null;
   return (
     <div className={`${s.bar} ${inline ? s.inline : ''} ${noFit ? s.noFit : ''} ${className}`} aria-label="Advertisement">
       <AdUnit onNoFit={onNoFit} />

@@ -42,7 +42,6 @@
 .adWrap:has(ins[data-ad-status="unfilled"]),
 .adWrapFull:has(ins[data-ad-status="unfilled"]),
 .adWrapContained:has(ins[data-ad-status="unfilled"]),
-.adSlot300Wrap:has(ins[data-ad-status="unfilled"]),
 .adSlot300WrapFull:has(ins[data-ad-status="unfilled"]) { display: none; }
 
 /* Full-width responsive ad that replaces the 300x600 one on tablets and phones */
@@ -53,17 +52,6 @@
 }
 .adSlot300WrapFull ins.adsbygoogle { display: block !important; width: 100% !important; max-width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }
 .adSlot300WrapFull ins.adsbygoogle iframe { width: 100% !important; max-width: 100% !important; }
-
-/* 300x600 half-page ad — sticky so it pins as the left column scrolls */
-.adSlot300Wrap {
-  display: flex;
-  justify-content: center;
-  padding: 8px 0 16px;
-  width: 100%;
-  overflow: hidden;
-  position: sticky;
-  top: 16px;
-}
 
 /* Tablets and phones: the responsive unit (and the iframe AdSense puts in it) takes the full
    width of its wrapper instead of staying at the size AdSense first picked. */
@@ -96,11 +84,5 @@
   .adWrap,
   .adWrapFull {
     padding: 8px 16px;
-  }
-}
-
-@media (max-width: 1500px) {
-  .adSlot300Wrap {
-    position: static;
   }
 }

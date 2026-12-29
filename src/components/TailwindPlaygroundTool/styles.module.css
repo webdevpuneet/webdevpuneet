@@ -1,5 +1,5 @@
 /* ── Layout ───────────────────────────────────────────────────────────────── */
-.wrap { display:flex; flex-direction:column; height:100vh; overflow:hidden; background:var(--bg); color:var(--text); font-family:var(--font-ui); }
+.wrap { display:flex; flex-direction:column; height:calc(100vh - var(--topnav-h)); overflow:hidden; background:var(--bg); color:var(--text); font-family:var(--font-ui); }
 
 /* ── Header ───────────────────────────────────────────────────────────────── */
 .header { display:flex; align-items:center; justify-content:space-between; padding:0 12px; height:44px; flex-shrink:0; border-bottom:1px solid var(--border); background:var(--surface); gap:12px; }

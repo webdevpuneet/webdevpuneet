@@ -1,5 +1,6 @@
 'use client';
 
+import { SECTION_NAV_ENABLED } from '@/lib/nav-config';
 import { useEffect, useRef, useState } from 'react';
 import styles from './styles.module.css';
 import { SEARCHABLE_TOOLS } from '@/lib/tools-registry';
@@ -18,6 +19,7 @@ const NAV_ITEMS = [
 ];
 
 export default function DevEncodersTopNav({ active }) {
+  if (!SECTION_NAV_ENABLED) return null;
   const scrollRef = useRef(null);
   const [canLeft,  setCanLeft]  = useState(false);
   const [canRight, setCanRight] = useState(false);

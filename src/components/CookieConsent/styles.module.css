@@ -1,5 +1,5 @@
 /* ============================================================
-   Cookie consent popover — fixed, bottom-left site chrome.
+   Cookie consent popover — fixed, bottom-right site chrome.
    Tokens up top so colours / spacing / radius / shadow are easy
    to retheme in one place.
    ============================================================ */
@@ -24,11 +24,10 @@
 
 .banner {
   position: fixed;
-  bottom: 51px;            /* the Hire Me / Support row is 43px tall: 8px of air above it */
-  left: 10px;
+  bottom: 16px;
+  right: 60px;             /* clear of the ShareThis bar */
   z-index: 1200;
 
-  /* The sidebar is 320px wide; 10px + 300px + 10px keeps the popover inside it. */
   width: 300px;
   max-width: calc(100vw - 20px);
 
@@ -150,8 +149,8 @@
 /* ---- Collapsed pill ---- */
 .pill {
   position: fixed;
-  bottom: 51px;            /* same spot as the banner: 8px above the Hire Me / Support row */
-  left: 10px;
+  bottom: 16px;
+  right: 60px;             /* clear of the ShareThis bar */
   z-index: 1200;
   display: inline-flex;
   align-items: center;
@@ -171,4 +170,4 @@
 .pill:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
 @keyframes ccPillIn { from { opacity: 0; transform: translateY(10px) scale(.92); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .pill { animation: none; } }
-@media (max-width: 480px) { .pill { left: 12px; bottom: 12px; } }
+@media (max-width: 480px) { .pill { right: 12px; bottom: 12px; } }

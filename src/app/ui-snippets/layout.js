@@ -167,7 +167,7 @@ export default function UiSnippetsLayout({ children }) {
       <div
         data-uis-tool-section=""
         className={`${styles.toolSection} ${isGallery ? styles.toolSectionGallery : styles.toolSectionEditor}`}
-        style={isGallery ? undefined : { height: `calc(100dvh - ${effNavH}px)` }}
+        style={isGallery ? undefined : { height: `calc(100dvh - var(--topnav-h) - ${effNavH}px)` }}
       >
         <Suspense fallback={null}>
           <UiSnippetsToolSection />

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { ADS_ENABLED } from '@/lib/ads-config';
+import { ADS_ENABLED, TOP_AD_ENABLED } from '@/lib/ads-config';
 import { useAdFreeOnLoad } from '@/lib/use-ad-free';
 import { useIsNotFound } from '@/lib/not-found-state';
 import s from './styles.module.css';
@@ -17,7 +17,7 @@ import s from './styles.module.css';
 export default function GalleryTopAd({ className = '' }) {
   const notFound = useIsNotFound();
   const adFree = useAdFreeOnLoad();
-  const show = ADS_ENABLED && !notFound && !adFree;
+  const show = ADS_ENABLED && TOP_AD_ENABLED && !notFound && !adFree;
   useEffect(() => {
     if (!show) return undefined;
     const id = setTimeout(() => { try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (_) {} }, 300);

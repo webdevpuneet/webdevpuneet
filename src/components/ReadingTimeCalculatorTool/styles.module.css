@@ -1,4 +1,4 @@
-.wrap { background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: 100vh; }
+.wrap { background: var(--bg); color: var(--text); display: flex; flex-direction: column; height: calc(100vh - var(--topnav-h)); }
 .header { padding: 12px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-shrink: 0; flex-wrap: wrap; }
 .titleRow { display: flex; align-items: center; gap: 10px; }
 .logoIcon { display: block; flex-shrink: 0; }

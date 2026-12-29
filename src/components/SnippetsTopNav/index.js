@@ -1,5 +1,6 @@
 'use client';
 
+import { SECTION_NAV_ENABLED } from '@/lib/nav-config';
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import styles from './styles.module.css';
@@ -17,6 +18,7 @@ const CATS = CATEGORIES
 
 // Top nav for /ui-snippets/: one horizontally scrollable row of categories (no hover panel).
 export default function SnippetsTopNav() {
+  if (!SECTION_NAV_ENABLED) return null;
   const pathname = usePathname() || '';
   const parts = pathname.split('/').filter(Boolean);
   const activeCat = parts[1] && CATS.some(c => c.id === parts[1]) ? parts[1] : null;

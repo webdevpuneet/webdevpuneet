@@ -1,6 +1,7 @@
 import './globals.css';
 import Footer from '@/components/Footer';
-import Sidebar from '@/components/Sidebar';
+import TopNav from '@/components/TopNav';
+import RightRailAd from '@/components/RightRailAd';
 import RouteLoader from '@/components/RouteLoader';
 import CookieConsent from '@/components/CookieConsent';
 import ShareThisWidget from '@/components/ShareThisWidget';
@@ -94,12 +95,15 @@ export default function RootLayout({ children }) {
         <RouteLoader />
         <SupportPrompt />
         <div className={styles.appLayout}>
-          <Sidebar />
-          <div className={styles.mainWrap}>
-            <main className={styles.main}>{children}</main>
-            <Footer />
+          <TopNav />
+          <div className={styles.appRow}>
+            <div className={styles.mainWrap}>
+              <main className={styles.main}>{children}</main>
+              <Footer />
+            </div>
+            <RightRailAd />
+            <div className={styles.rightSpace} aria-hidden="true" />
           </div>
-          <div className={styles.rightSpace} aria-hidden="true" />
         </div>
         <CookieConsent />
         <ShareThisWidget />

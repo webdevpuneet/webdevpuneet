@@ -5,7 +5,7 @@
   display: flex;
   flex-direction: column;
   /* --pnav-h is set by the ui-snippets layout to the top nav's measured height */
-  height: calc(100dvh - var(--pnav-h, 25px));
+  height: calc(100dvh - var(--topnav-h) - var(--pnav-h, 25px));
   overflow: hidden;
   background: var(--bg);
   color: var(--text);
@@ -14,7 +14,7 @@
 
 /* Desktop: the editor never ends up shorter than the window below the nav (see .toolSectionEditor in tool-page.module.css) */
 @media (min-width: 769px) {
-  .wrap:not(.wrapGallery) { min-height: calc(100vh - var(--pnav-h, 25px)); }
+  .wrap:not(.wrapGallery) { min-height: calc(100vh - var(--topnav-h) - var(--pnav-h, 25px)); }
 }
 
 /* Gallery routes (bare /ui-snippets/, a category, a tag) — no editor pane,
@@ -24,7 +24,7 @@
    scrollbar) the way the interactive editor view needs to. */
 .wrapGallery {
   height: auto;
-  min-height: calc(100dvh - var(--pnav-h, 25px));
+  min-height: calc(100dvh - var(--topnav-h) - var(--pnav-h, 25px));
   overflow: visible;
 }
 

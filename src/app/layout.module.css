@@ -1,9 +1,14 @@
 .appLayout {
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
   min-height: 100vh;
-  height: 100%;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Under the top bar: the page column, the sticky right-rail ad and the strip kept for the share widget */
+.appRow {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
 }
 
 .mainWrap {
@@ -11,9 +16,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  margin-left: 320px;  /* sidebar width */
-  margin-right: 0;
+  min-height: calc(100vh - var(--topnav-h));
 }
 
 .main {
@@ -29,15 +32,13 @@
 }
 
 @media (max-width: 768px) {
-  .appLayout {
+  .appRow {
     display: block;
   }
 
   .mainWrap {
     width: 100%;
     min-height: 100dvh;
-    margin-left: 0;
-    margin-right: 0;
   }
 
   .rightSpace {
