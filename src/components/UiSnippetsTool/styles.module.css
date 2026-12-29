@@ -1854,25 +1854,39 @@ button.navCount:hover { border-color: var(--accent); box-shadow: 0 0 0 3px var(-
 .consoleTab {
   position: absolute;
   z-index: 60;
-  width: 26px;
-  padding: 12px 0;
+  width: 18px;
+  padding: 8px 0;
   display: flex;
   align-items: center;
   justify-content: center;
   border: 1px solid var(--border, #e2e8f0);
   border-left: 0;
-  border-radius: 0 10px 10px 0;
+  border-radius: 0 7px 7px 0;
   background: var(--surface, #fff);
   color: var(--text2, #64748b);
   box-shadow: 4px 4px 14px -6px rgba(15, 23, 42, .35);
   cursor: pointer;
   transition: background .15s, width .15s;
 }
-.consoleTab:hover { width: 30px; }
-.consoleTab .consoleBarRight { margin: 0; writing-mode: vertical-rl; gap: 8px; }
-.consoleTab .consoleBarLabel { letter-spacing: .12em; }
+.consoleTab:hover { width: 21px; }
+.consoleTab .consoleBarRight { margin: 0; writing-mode: vertical-rl; gap: 6px; }
+.consoleTab .consoleBarLabel { font-size: 9px; letter-spacing: .08em; }
 .consoleTab .consoleBadge { writing-mode: horizontal-tb; }  /* the count reads upright, only the label runs vertically */
+.consoleTab .consoleBadge { min-width: 14px; height: 14px; padding: 0 2px; font-size: 8.5px; }
 .consoleTabOn { background: var(--surface2, #f1f5f9); }
+
+/* Edit screen (desktop): the console is a slim full-width bar at the bottom of the code column */
+.codeConsole { flex-shrink: 0; }
+.codeConsole .consoleFab {
+  position: static;
+  width: 100%;
+  justify-content: flex-start;
+  border-width: 1px 0 0;
+  border-radius: 0;
+  background: var(--surface2, #f1f5f9);
+  box-shadow: none;
+}
+.codeConsole .consoleFab:hover { transform: none; box-shadow: none; }
 
 /* Phones: no floating pill over the preview. The console is a slim full-width bar stuck to the
    bottom of the preview (in the flow, under the iframe), like the docked panel it opens into.

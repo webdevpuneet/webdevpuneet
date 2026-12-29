@@ -9,6 +9,7 @@
   height: calc(100dvh - var(--topnav-h));
   overflow: hidden;
   border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border); /* closes the tool off from the ad column beside it */
 }
 
 /* Gallery routes (bare /ui-snippets/, a category, a tag) show a grid, not the

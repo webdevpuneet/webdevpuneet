@@ -323,7 +323,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   position: sticky;
-  top: 8px;
+  top: calc(var(--sticky-top) + 8px);
   z-index: 10;
   box-shadow: 0 4px 16px rgba(0,0,0,0.2);
 }
@@ -646,7 +646,7 @@
 /* sticky right column — features + 300x600 ad pin to top */
 .twoColSticky {
   position: sticky;
-  top: 16px;
+  top: calc(var(--sticky-top) + 16px);
 }
 
 /* ── Features (type: 'features') ── */

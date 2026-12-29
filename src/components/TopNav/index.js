@@ -73,12 +73,12 @@ function Chevron() {
 }
 
 /* One nav entry with a dropdown: opens on hover and keyboard focus, and by the arrow button on touch screens. */
-function Menu({ id, label, href, active, open, setOpen, wide, children }) {
+function Menu({ id, label, href, active, open, setOpen, wide, count, children }) {
   const isOpen = open === id;
   return (
     <li className={`${s.item} ${isOpen ? s.open : ''}`} onMouseLeave={() => isOpen && setOpen(null)}>
       <span className={`${s.pill} ${active ? s.active : ''}`}>
-        {href ? <a href={href} className={s.pillLink}>{label}</a> : <button type="button" className={s.pillLink} onClick={() => setOpen(isOpen ? null : id)}>{label}</button>}
+        {href ? <a href={href} className={s.pillLink}>{label}</a> : <button type="button" className={s.pillLink} onClick={() => setOpen(isOpen ? null : id)}>{label}{count > 0 && <span className={s.total}>{count}</span>}</button>}
         <button type="button" className={s.pillToggle} onClick={() => setOpen(isOpen ? null : id)} aria-expanded={isOpen} aria-label={`${label} menu`}><Chevron /></button>
       </span>
       <div className={`${s.panel} ${wide ? s.panelWide : ''}`}>{children}</div>
@@ -139,6 +139,7 @@ export default function TopNav() {
     ['/social-post-templates/', 'My social posts', saved('social')],
     ['/ai-prompt-studio/', 'AI Prompts', promptCount],
   ];
+  const myTotal = myLinks.reduce((sum, [, , n]) => sum + n, 0);
   const activeTool = TOOL_MAP[slug] && !['ui-snippets', 'ai-prompt-studio', 'website-builder', 'website-section-templates', 'email-templates', 'social-post-templates'].includes(slug) ? TOOL_MAP[slug] : null;
   const toggleFav = () => {
     const next = favs.includes(slug) ? favs.filter(x => x !== slug) : [...favs, slug];
@@ -208,7 +209,7 @@ export default function TopNav() {
         <Search />
 
         <ul className={s.actions}>
-          <Menu id="mine" label="My stuff" {...menu}>
+          <Menu id="mine" label="My stuff" count={myTotal} {...menu}>
             <ul className={s.list}>
               {myLinks.map(([href, label, n]) => <li key={href}><a href={href}>{label}{n > 0 && <b>{n}</b>}</a></li>)}
             </ul>
@@ -216,7 +217,7 @@ export default function TopNav() {
         </ul>
         <Socials className={`${s.socials} ${s.barSocials}`} supporter={supporter} onSupport={() => setUnlockOpen(true)} />
         <span className={s.theme}><ThemeToggle /></span>
-        <a href="/puneet/" className={s.hire} title="Hire Puneet Sharma - UI Engineer (10 yrs exp)">Hire Me</a>
+        <a href="/puneet/" className={s.hire} title="Contact Puneet Sharma - UI Engineer (10 yrs exp)">Contact</a>
         <button type="button" className={s.burger} onClick={() => setDrawer(v => !v)} aria-expanded={drawer} aria-label="Menu">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="17" x2="20" y2="17" /></svg>
         </button>

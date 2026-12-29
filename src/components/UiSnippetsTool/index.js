@@ -1464,6 +1464,8 @@ export default function UiSnippetsTool({ initialSnippetId, isHome = false, initi
   const stageRef = useRef(null);
   // Phones: the console renders into this node at the very end of the page layout, below the code editors
   const [consoleHost, setConsoleHost] = useState(null);
+  // Desktop edit screen: the console sits at the bottom of the code column while that column is open
+  const [codeConsoleHost, setCodeConsoleHost] = useState(null);
   const [sideLeft, setSideLeft] = useState(null);
   const [sideTop, setSideTop] = useState(null);
   useEffect(() => {
@@ -2557,6 +2559,7 @@ export default function UiSnippetsTool({ initialSnippetId, isHome = false, initi
               <EditorPanel lang="css"  data-panel="css"  locked={codeLocked} onUnlock={() => setUnlockOpen(true)} code={cssCode}  highlight={highlightCSS}  onChange={onCss}  onReset={resetCss} collapsed={cssCollapsed}  onToggle={toggleCssPanel}  className={cssCollapsed  ? '' : s.panelFlex} flexVal={cssCollapsed  ? undefined : cssFlex} headerExtra={cssHeaderExtra} />
               {!cssCollapsed && !jsCollapsed && <div className={s.vDragHandle} onMouseDown={onCssJsDragStart} title="Drag to resize" />}
               <EditorPanel lang="js"   data-panel="js"   locked={codeLocked} onUnlock={() => setUnlockOpen(true)} code={jsCode}   highlight={highlightJS}   onChange={onJs}   onReset={resetJs} collapsed={jsCollapsed}   onToggle={toggleJsPanel}   className={jsCollapsed   ? '' : s.panelFlex} flexVal={jsCollapsed   ? undefined : jsFlex} headerExtra={jsHeaderExtra} />
+              <div ref={setCodeConsoleHost} className={s.codeConsole} />
               {editorVisible && !inMyCode && activeSn?.category && <RelatedCodeOverlay key={activeId} activeId={activeId} category={activeSn.category} paneRef={editorRef} />}
             </div>
             {editorVisible && <div className={s.dragHandle} onMouseDown={onSplitDragStart} title="Drag to resize" />}
@@ -2797,13 +2800,15 @@ export default function UiSnippetsTool({ initialSnippetId, isHome = false, initi
               }}
             />
           </div>
-          {/* Console: a vertical tab in the strip right of the preview (a pill inside the preview when there
-              is no room). Clicking it docks the output panel along the bottom of the preview. */}
+          {/* Console: a bar at the bottom of the code column (desktop) or under the code editors (phones); clicking
+              it opens the output above. With the code column collapsed it is a vertical tab right of the preview,
+              or a pill inside the preview when there is no room. */}
           {(() => {
             const n = consoleLogs.length;
             const level = consoleLogs.some(l => l.level === 'error') ? 'error' : consoleLogs.some(l => l.level === 'warn') ? 'warn' : n ? 'log' : undefined;
             const open = consoleOpen && n > 0;
-            const outside = sideLeft !== null && !isMobile;
+            const host = isMobile ? consoleHost : editorVisible ? codeConsoleHost : null;
+            const outside = !host && sideLeft !== null && !isMobile;
             const content = (
               <>
                 {open && (
@@ -2849,8 +2854,7 @@ export default function UiSnippetsTool({ initialSnippetId, isHome = false, initi
                 )}
               </>
             );
-            // On phones the console goes to the mount node under the code editors instead of under the preview
-            return isMobile && consoleHost ? createPortal(content, consoleHost) : content;
+            return host ? createPortal(content, host) : content;
           })()}
           </div>}
           {/* Related snippets bar under the preview: removed 2026-11-04 (the carousel below the editor shows them) */}

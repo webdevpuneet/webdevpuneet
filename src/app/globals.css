@@ -24,6 +24,7 @@
   --warn: #d97706;
 
   --topnav-h: 40px;
+  --sticky-top: 0px; /* room the pinned top bar takes; add it to the top of anything sticky to the page */
   --radius: 8px;
   --radius-lg: 12px;
   --font-mono: 'JetBrains Mono', monospace;
@@ -80,6 +81,12 @@ body {
    with a plain hash anchor (checked), so there's no in-page smooth-scroll
    depending on this. Opt individual elements into smooth scrolling instead. */
 #tools, #learn-to-code, #freelancer-tools { scroll-margin-top: 24px; }
+
+/* Desktop: the top bar stays pinned (TopNav), so sticky panels and anchor jumps start below it */
+@media (min-width: 1200px) {
+  :root { --sticky-top: var(--topnav-h); }
+  html { scroll-padding-top: var(--topnav-h); }
+}
 
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }

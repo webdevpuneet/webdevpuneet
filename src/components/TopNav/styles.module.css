@@ -1,4 +1,4 @@
-/* Global top bar. Its height is --topnav-h (globals.css): full-height editors subtract it. It scrolls with the page. */
+/* Global top bar. Its height is --topnav-h (globals.css): full-height editors subtract it. It stays pinned on desktop and scrolls with the page below 1200px. */
 .bar { position: relative; z-index: 300; height: var(--topnav-h); flex-shrink: 0; background: var(--surface); border-bottom: 1px solid var(--border); font-family: var(--font-ui); }
 .inner { display: flex; align-items: center; gap: 12px; height: 100%; padding: 0 20px; }
 .brand { display: flex; align-items: center; gap: 8px; color: var(--text); text-decoration: none; font-size: 14px; font-weight: 700; white-space: nowrap; }
@@ -17,6 +17,8 @@
 .pillLink { padding: 5px 4px 5px 10px; }
 .pillLink:last-child { padding-right: 10px; }
 .pillToggle { display: flex; align-items: center; padding: 5px 8px 5px 2px; }
+
+.total { display: inline-block; min-width: 18px; margin-left: 6px; padding: 0 5px; border-radius: 999px; background: var(--accent-dim); color: var(--accent); font-size: 11px; line-height: 17px; text-align: center; }
 
 .panel { position: absolute; top: 100%; left: 0; min-width: 220px; max-height: min(70vh, 560px); overflow-y: auto; padding: 8px; background: var(--surface); border: 1px solid var(--border2); border-radius: 12px; box-shadow: 0 18px 44px rgba(15, 23, 42, 0.18); visibility: hidden; opacity: 0; }
 .panelWide { width: min(640px, 80vw); }
@@ -48,6 +50,8 @@
 .burger { display: none; background: none; border: 0; color: var(--text); cursor: pointer; }
 
 @media (max-width: 1280px) { .brand span { display: none; } .nav { margin-left: 4px; } }
+
+@media (min-width: 1200px) { .bar { position: sticky; top: 0; } }
 
 /* Tablets and phones: the menu folds into a panel under the bar */
 @media (max-width: 1199px) {
