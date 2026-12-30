@@ -1,4 +1,3 @@
-import HomeOmniSearch from '@/components/HomeOmniSearch';
 import HomeToolSearch from '@/components/HomeToolSearch';
 import ProfileHeroCard from '@/components/ProfileHeroCard';
 import HomeSnippetsCarousel from '@/components/HomeSnippetsCarousel';
@@ -243,7 +242,6 @@ export default async function Home() {
               <h2 id="h2-snippets" className={styles.sectionTitle}>Ready-to-Use UI Components</h2>
               <p className={styles.sectionDesc}>Browse, preview, customise and export HTML, CSS and JavaScript components for your next project — or export them to React, Tailwind, Vue and Angular.</p>
             </div>
-            <div className={styles.snippetSearch}><HomeOmniSearch snippetsOnly /></div>
           </div>
           {/* Latest snippets panel */}
           <div className={styles.snipPanel}>
@@ -385,22 +383,25 @@ export default async function Home() {
         {/* ── 8. Short intro + FAQ ── */}
         <section className={styles.introFaq} aria-labelledby="h2-intro">
           <div className={styles.intro}>
-            <div className={styles.introAi}>
-              <h2 id="h2-intro" className={styles.sectionTitle}>Use it as it is, or take it into AI</h2>
-              <p>Every UI snippet, section, website, email and social post template page has a ready-made prompt you can paste into ChatGPT, Claude or Copilot to rebuild, restyle or extend it. Prefer to skip AI? The code is clean and ready to use.</p>
-              <div className={styles.introAiLinks}>
-                <a href="/ui-snippets/">UI snippets</a>
-                <a href="/website-section-templates/">Section templates</a>
-                <a href="/website-builder/">Website templates</a>
-                <a href="/email-templates/">Email templates</a>
-                <a href="/social-post-templates/">Social posts</a>
+            <h2 id="h2-intro" className={styles.sectionTitle}>Use it as it is, or take it into AI</h2>
+            <p className={styles.introLead}>Every UI snippet, section, website, email and social post template page gives you both.</p>
+            <div className={styles.ways}>
+              <div className={styles.way}>
+                <span className={styles.wayIcon} aria-hidden="true">&lt;/&gt;</span>
+                <h3>Use it as it is</h3>
+                <p>Prefer to skip AI? Preview it, then copy or export clean code that is ready to use.</p>
+              </div>
+              <div className={styles.way}>
+                <span className={styles.wayIcon} aria-hidden="true">&#10022;</span>
+                <h3>Take it into AI</h3>
+                <p>Paste the ready-made prompt into ChatGPT, Claude or Copilot to rebuild, restyle or extend it.</p>
               </div>
             </div>
           </div>
           <div className={styles.faq}>
             <h2 className={styles.faqTitle}>Frequently Asked Questions</h2>
-            {FAQS.map(f => (
-              <details key={f.q} className={styles.faqItem}>
+            {FAQS.map((f, i) => (
+              <details key={f.q} className={styles.faqItem} open={i === 0}>
                 <summary>{f.q}</summary>
                 <p>{f.a}</p>
               </details>

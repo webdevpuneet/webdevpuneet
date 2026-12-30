@@ -84,7 +84,6 @@
 
 .tagline { margin: 8px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--text2); }
 .tagline strong { color: var(--text); font-weight: 700; }
-.upDot { width: 7px; height: 7px; border-radius: 50%; background: #14a800; }
 .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .primary,
 .secondary {
@@ -101,8 +100,8 @@
 }
 .primary {
   border: 0;
-  background: var(--accent);
-  color: var(--pc-btn-text);
+  background: #108a00;
+  color: #fff;
 }
 .primary:hover { filter: brightness(1.08); }
 .secondary {
@@ -116,7 +115,7 @@
 .emailWrap { position: relative; display: inline-flex; }
 .emailPop {
   position: absolute;
-  top: calc(100% + 8px);
+  bottom: calc(100% + 8px);   /* opens upwards: below, the hero would clip it */
   inset-inline-start: 0;
   z-index: 5;
   min-width: 260px;
@@ -170,5 +169,4 @@
   /* smaller buttons so all four fit in the left 60% on one row */
   .buttons { gap: 5px; flex-wrap: nowrap; }
   .primary, .secondary { height: 26px; padding: 0 8px; gap: 4px; border-radius: 7px; font-size: 11px; white-space: nowrap; }
-  .upDot { width: 6px; height: 6px; }
 }
