@@ -8,16 +8,22 @@
 
   SEO DESCRIPTION (157 chars, target 150–160, max 160 — "Optimize SEO" panel → SEO DESCRIPTION)
   10 free layout snippets using CSS Grid, flexbox, sticky and scroll snap: masonry, resizable panels, auto-fill grids and more. Preview live and copy the code.
+
+  HOW TO PASTE
+  1. Click the first line after this comment, press Ctrl+Shift+End, then Ctrl+C.
+  2. In WordPress, click "Type / to choose a block" and press Ctrl+V.
+     If it pastes as plain text, open ⋮ → Code editor and paste there.
+  FEATURED IMAGE: blog18-featured.jpg (same folder)
 ================================================================
 -->
 
 
 <!-- wp:paragraph -->
-<p>Layout is the part of front-end work that feels like it should be solved by now. It mostly is — CSS Grid, flexbox, <code>position: sticky</code> and scroll snap cover almost everything a page needs — and yet the reflex when a design lands is still to install something. A grid framework for a card list that <code>auto-fill</code> already handles. A masonry library for a gallery that four lines of CSS can do. A resizable-panel package for a divider you can drag with about forty lines of JavaScript. The framework isn't wrong, exactly. It's just usually answering a question the browser stopped asking a few years ago.</p>
+<p>Layout is the part of front-end work that feels like it should be solved by now. It mostly is — CSS Grid, flexbox, <code>position: sticky</code> and scroll snap cover almost everything a page needs — and yet the reflex when a design lands is still to install something. A grid framework for a card list that <code>auto-fill</code> already handles. A masonry library for a gallery that four lines of CSS can do. A resizable-panel package for a divider you can drag with about fifty lines of JavaScript. The framework isn't wrong, exactly. It's just usually answering a question the browser stopped asking a few years ago.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
-<p>Below are 10 free layout snippets you can preview live and copy in seconds: an app shell, a responsive card grid, a bento grid, masonry, a filterable portfolio, a split-screen landing page, a sticky sidebar with a live table of contents, full-page snap scrolling, drag-to-resize panels, and a virtual scroll list that handles ten thousand rows. Two of them are pure CSS with not a line of JavaScript, and two more use it only for a menu toggle or a touch fallback. The rest use it for behavior — filtering, position tracking, dragging, windowing — and none of them use it for positioning.</p>
+<p>Below are 10 free layout snippets you can preview live and copy in seconds: an app shell, a responsive card grid, a bento grid, masonry, a filterable portfolio, a split-screen landing page, a sticky sidebar with a live table of contents, full-page snap scrolling, drag-to-resize panels, and a virtual scroll list that handles ten thousand rows. Two of them are pure CSS with not a line of JavaScript, and two more use it only for a menu toggle or a touch fallback. The rest use it for rendering and behavior — building cards from data, filtering, position tracking, dragging and windowing — while CSS still does the heavy lifting on layout.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
@@ -135,11 +141,11 @@
 <!-- /wp:html -->
 
 <!-- wp:paragraph -->
-<p><strong>How it works:</strong> <code>columns: 3</code> and <code>column-gap: 12px</code> on the container, plus <code>break-inside: avoid</code> on every card. That's the layout. CSS multi-column fills top-to-bottom within a column before moving to the next, which is exactly the masonry fill order, and it handles variable heights natively — no measuring, no absolute positioning, no reflow pass after images load, and no library recalculating anything on resize. <code>break-inside: avoid</code> is the one line people forget, and without it a tall card will happily split its top half into one column and its bottom half into the next. The cards are rendered from a JavaScript array so you can filter and sort them as data, and a media query drops to two columns on narrow screens.</p>
+<p><strong>How it works:</strong> <code>columns: 3</code> and <code>column-gap: 12px</code> on the container, plus <code>break-inside: avoid</code> on every card. That's the layout. CSS multi-column fills top-to-bottom within a column before moving to the next, which is exactly the masonry fill order, and it handles variable heights natively — no measuring, no absolute positioning, no reflow pass after images load, and no library recalculating anything on resize. <code>break-inside: avoid</code> is the one line people forget, and without it a tall card will happily split its top half into one column and its bottom half into the next. The cards are rendered from a JavaScript array so you can extend it to filter or sort them as data, and a media query drops to two columns on narrow screens.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
-<p>The honest trade-off: multi-column is column-major, so with three columns the DOM order 1-2-3-4 reads down the left column, not across the top row. If the visual order has to match the source order — a ranked list, a feed where recency matters — this is the wrong tool and a JavaScript masonry library is the right one.</p>
+<p>The honest trade-off: multi-column is column-major, so items 1, 2 and 3 run down the left column rather than across the top row. If the visual order has to match the source order — a ranked list, a feed where recency matters — this is the wrong tool and a JavaScript masonry library is the right one.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
@@ -163,7 +169,7 @@
 <!-- /wp:html -->
 
 <!-- wp:paragraph -->
-<p><strong>How it works:</strong> each item carries a <code>data-cat</code> attribute and each tab a <code>data-filter</code>, and filtering is one pass that toggles a <code>.hide</code> class (<code>display: none</code>) based on whether they match. The interesting part is the entrance animation. Items animate in with a keyframe, but a CSS animation only runs once per element — re-showing a hidden card would normally just pop it back with no motion. The fix is the standard restart trick: remove the animation class, force a synchronous reflow by reading <code>offsetWidth</code>, then re-add it. Because the delay is computed from a counter that only increments for <em>visible</em> items (<code>shown * 0.045s</code>), the stagger is always a clean cascade across whatever's actually on screen, rather than inheriting gaps from the hidden ones. Items use <code>aspect-ratio: 1</code>, so the grid stays a perfect square lattice regardless of what's inside them, and a gradient overlay via <code>::after</code> keeps the white caption legible over any thumbnail color.</p>
+<p><strong>How it works:</strong> each item carries a <code>data-cat</code> attribute and each tab a <code>data-filter</code>, and filtering is one pass that toggles a <code>.hide</code> class (<code>display: none</code>) based on whether the two match. The interesting part is the entrance animation. Items animate in with a keyframe, but a CSS animation only runs once per element — re-showing a hidden card would normally just pop it back with no motion. The fix is the standard restart trick: remove the animation class, force a synchronous reflow by reading <code>offsetWidth</code>, then re-add it. Because the delay is computed from a counter that only increments for <em>visible</em> items (<code>shown * 0.045s</code>), the stagger is always a clean cascade across whatever's actually on screen, rather than inheriting gaps from the hidden ones. Items use <code>aspect-ratio: 1</code>, so the grid stays a perfect square lattice regardless of what's inside them, and a gradient overlay via <code>::after</code> keeps the white caption legible over any thumbnail color.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
@@ -187,7 +193,7 @@
 <!-- /wp:html -->
 
 <!-- wp:paragraph -->
-<p><strong>How it works:</strong> both halves are flex children at <code>flex: 1</code>, so they split the viewport evenly at rest. The expand effect is two selectors working together: <code>.sps:hover .sps-half { flex: 0.7 }</code> shrinks <em>both</em> halves the moment the pointer enters the container, then <code>.sps:hover .sps-half:hover { flex: 1.6 }</code> re-expands only the one actually under the cursor. Putting the shrink on the parent's hover is what makes the effect symmetrical. A sibling selector can only reach forward — <code>.sps-half:hover + .sps-half</code> styles the half that comes after, never the one before it — so hovering the left half would shrink the right, and hovering the right half would do nothing at all. A <code>transition: flex .5s</code> with a sharp cubic-bezier does the animating, and the whole effect is scoped inside <code>@media (min-width: 721px)</code> so it never fires where it can't work. Below that, the halves stack vertically at <code>min-height: 50vh</code> each. The only JavaScript is a touch fallback: under <code>matchMedia('(hover: none)')</code>, tapping a half expands it — and taps that land on a button are ignored, so the calls to action keep working instead of being swallowed by the expand handler.</p>
+<p><strong>How it works:</strong> both halves are flex children at <code>flex: 1</code>, so they split the viewport evenly at rest. The expand effect is two selectors working together: <code>.sps:hover .sps-half { flex: 0.7 }</code> shrinks <em>both</em> halves the moment the pointer enters the container, then <code>.sps:hover .sps-half:hover { flex: 1.6 }</code> re-expands only the one actually under the cursor. Because flex-grow values are relative, the pair sets the ratio — 1.6 against 0.7 gives the hovered half roughly 70% of the width — and it works the same from either side, with no sibling selectors needed. A <code>transition: flex .5s</code> with a sharp cubic-bezier does the animating, and the whole effect is scoped inside <code>@media (min-width: 721px)</code> so it never fires where it can't work. Below that, the halves stack vertically at <code>min-height: 50vh</code> each. The only JavaScript is a touch fallback: under <code>matchMedia('(hover: none)')</code>, tapping a half expands it — and taps that land on a button are ignored, so the calls to action keep working instead of being swallowed by the expand handler.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
@@ -235,11 +241,11 @@
 <!-- /wp:html -->
 
 <!-- wp:paragraph -->
-<p><strong>How it works:</strong> the snapping is entirely CSS — <code>scroll-snap-type: y mandatory</code> on the scroll container and <code>scroll-snap-align: start</code> on each 100vh section. That means the wheel, a trackpad swipe, a touch drag and a keyboard scroll all snap identically, because the browser owns the behavior rather than a hijacked scroll handler. This is the whole reason to prefer scroll snap over a fullpage library: hijacking scroll breaks momentum, breaks find-in-page, breaks the scrollbar, and breaks on every browser that updates its scrolling physics. The dot navigator is generated from the section list instead of hand-written markup, so adding a fifth section adds a fifth dot for free, and the active dot is driven by an <code>IntersectionObserver</code> scoped to the scroller with <code>threshold: 0.6</code> — meaning a section only claims the dot once it's more than 60% visible. Because the observer watches the result rather than the input, the dot stays correct no matter how you got there: wheel, swipe, arrow keys, or a click on another dot. Each section's background is a <code>--bg</code> custom property set inline, so a new section needs one attribute instead of a new CSS rule.</p>
+<p><strong>How it works:</strong> the snapping is entirely CSS — <code>scroll-snap-type: y mandatory</code> on the scroll container and <code>scroll-snap-align: start</code> on each 100vh section. That means the wheel, a trackpad swipe, a touch drag and a keyboard scroll all snap identically, because the browser owns the behavior rather than a hijacked scroll handler. This is the whole reason to prefer scroll snap over a fullpage library: hijacking scroll breaks momentum, breaks find-in-page, breaks the scrollbar, and can break again whenever a browser changes its scrolling physics. The dot navigator is generated from the section list instead of hand-written markup, so adding a fifth section adds a fifth dot for free, and the active dot is driven by an <code>IntersectionObserver</code> scoped to the scroller with <code>threshold: 0.6</code> — meaning a section only claims the dot once it's more than 60% visible. Because the observer watches the result rather than the input, the dot stays correct no matter how you got there: wheel, swipe, arrow keys, or a click on another dot. Each section's background is a <code>--bg</code> custom property set inline, so a new section needs one attribute instead of a new CSS rule.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
-<p><strong>Best for:</strong> product tours, launch pages, portfolios, and pitch-deck-style storytelling sites. <strong>Tip:</strong> <code>mandatory</code> snapping forces every scroll to land on a section boundary, which is wrong for any section taller than the viewport — if your content might overflow, switch to <code>proximity</code>, which only snaps when you're already close.</p>
+<p><strong>Best for:</strong> product tours, launch pages, portfolios, and pitch-deck-style storytelling sites. <strong>Tip:</strong> <code>mandatory</code> snapping always settles the scroll on a snap position, which can feel awkward in any section taller than the viewport — if your content might overflow, switch to <code>proximity</code>, which only snaps when you're already close.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
@@ -283,7 +289,7 @@
 <!-- /wp:html -->
 
 <!-- wp:paragraph -->
-<p><strong>How it works:</strong> three structural pieces. A scroll container with <code>overflow-y: auto</code>; an empty spacer div inside it whose height is set to <code>items.length × ITEM_HEIGHT</code>, which is what gives the scrollbar a correct range and thumb size as though all ten thousand rows existed; and a small pool of real row elements, absolutely positioned over that spacer at <code>top = index × ITEM_HEIGHT</code>. On scroll, the start index is <code>Math.floor(scrollTop / ITEM_HEIGHT)</code> and the count is the container height divided by the row height, plus a four-row buffer above and below so a fast fling never reveals a blank gap. The pool grows or shrinks to match — <code>while (children.length &lt; needed) append</code>, <code>while (&gt; needed) remove</code> — and existing rows are then rewritten in place, so scrolling mutates text content instead of rebuilding markup. Scroll events fire far more often than the screen refreshes, so renders are coalesced to one per frame with a <code>requestAnimationFrame</code> flag. Search filters the underlying array and resets the spacer to the new length, which shrinks the scrollbar to match the result count; sort reorders the array and repaints the same visible window. Both stay instant for the same reason: they operate on plain data, and the DOM cost is bounded by your viewport, not your dataset.</p>
+<p><strong>How it works:</strong> three structural pieces. A scroll container with <code>overflow-y: auto</code>; an empty spacer div inside it whose height is set to <code>items.length × ITEM_HEIGHT</code>, which is what gives the scrollbar a correct range and thumb size as though all ten thousand rows existed; and a small pool of real row elements, absolutely positioned over that spacer at <code>top = index × ITEM_HEIGHT</code>. On scroll, the start index is <code>Math.floor(scrollTop / ITEM_HEIGHT)</code> and the count is the container height divided by the row height, plus a four-row buffer above and below so a fast fling never reveals a blank gap. The pool grows or shrinks to match — rows are appended while there are too few and removed while there are too many — and existing rows are then rewritten in place, so scrolling mutates text content instead of rebuilding markup. Scroll events fire far more often than the screen refreshes, so renders are coalesced to one per frame with a <code>requestAnimationFrame</code> flag. Search filters the underlying array and resets the spacer to the new length, which shrinks the scrollbar to match the result count; sort reorders the array, jumps back to the top and repaints. Both stay fast for the same reason: they operate on plain data, and the DOM cost is bounded by your viewport, not your dataset.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
@@ -335,10 +341,10 @@
 <li><strong>Give the browser the behavior, keep the decisions.</strong> Scroll snap, sticky positioning and <code>IntersectionObserver</code> all replace scroll-handler math with something native, smoother and shorter. Your JavaScript should be deciding <em>what</em> is active, not calculating <em>where</em> things are.</li>
 <!-- /wp:list-item -->
 <!-- wp:list-item -->
-<li><strong>One writer per number.</strong> The panels' <code>setSplit()</code> and the virtual list's <code>render()</code> are each the only function that writes their layout values. That's why neither can end up half-updated after a fast interaction.</li>
+<li><strong>One writer per number.</strong> The panels' <code>setSplit()</code> is the only function that writes the split, and in the virtual list <code>render()</code> alone positions the rows while <code>updateSpacer()</code> alone sets the scroll height. That's why neither can end up half-updated after a fast interaction.</li>
 <!-- /wp:list-item -->
 <!-- wp:list-item -->
-<li><strong>Know each pattern's failure mode before you ship it.</strong> Masonry scrambles source order. Mandatory snap breaks on overflowing sections. Virtual scroll breaks on variable row heights. None of those are reasons to avoid the pattern — they're the questions to ask about your content first.</li>
+<li><strong>Know each pattern's failure mode before you ship it.</strong> Masonry scrambles source order. Mandatory snap gets awkward on overflowing sections. Virtual scroll breaks on variable row heights. None of those are reasons to avoid the pattern — they're the questions to ask about your content first.</li>
 <!-- /wp:list-item -->
 </ul>
 <!-- /wp:list -->
