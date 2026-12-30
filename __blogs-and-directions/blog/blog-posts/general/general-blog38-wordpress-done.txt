@@ -1,0 +1,608 @@
+<!--
+================================================================
+  POST TITLE (paste into the WordPress title field — it becomes the page H1)
+  From Design to Inbox: Mobile-Responsive Emails That Survive Dark Mode
+
+  SEO TITLE (52 chars, target 50–60, max 60 — "Optimize SEO" panel → SEO TITLE)
+  Mobile-Responsive HTML Emails That Survive Dark Mode
+
+  SEO DESCRIPTION (156 chars, target 150–160, max 160 — "Optimize SEO" panel → SEO DESCRIPTION)
+  Build HTML emails that stack on phones and stay readable in dark mode: hybrid columns, Outlook VML, Gmail iOS text inversion fixes and a pre-send checklist.
+
+  HOW TO PASTE: click the first line after this comment, press Ctrl+Shift+End, Ctrl+C.
+  In WordPress click "Type / to choose a block", then Ctrl+V.
+  Fallback: ⋮ menu → Code editor → paste.
+  FEATURED IMAGE: general-blog38-featured.jpg (same folder)
+================================================================
+-->
+
+
+<!-- wp:paragraph -->
+<p>Your design looks perfect in Figma. Then the test send lands on an iPhone in dark mode: the columns are squashed, the headline over the hero photo has turned black, and the logo has disappeared. Nothing is "wrong" with the design. Email simply isn't the web, and every email client renders HTML its own way.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>A design file shows one perfect state. The inbox has many: desktop, phone, dark mode, images off, fallback fonts. So the goal isn't a pixel-perfect copy everywhere. It's an email that stays <strong>readable, on-brand and clickable</strong> everywhere, including Apple Mail, iOS Mail, Gmail (web, iOS and Android), Outlook (classic Windows, the new Outlook, web and mobile), Yahoo and Samsung Mail.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>This guide walks the whole path: reviewing the design, exporting assets, building the HTML, making it responsive and getting it through dark mode, with code you can copy.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Review the design before writing code</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Half of the painful bugs are visible in the design file if you look for them.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list">
+<!-- wp:list-item -->
+<li><strong>Width:</strong> design at 600px (600–640px is the usual range).</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Mobile:</strong> ask for a mobile design, or agree the stacking order up front.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Layers:</strong> mark every element as live text, image or background.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Risky items:</strong> flag text over photos or gradients, overlapping elements, custom fonts, rounded corners, shadows, transparency, multi-column rows, pure white or pure black areas, and dark logos on transparent backgrounds.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Specs:</strong> note fonts, sizes, line heights, hex colors, spacing and link URLs.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Dark mode:</strong> decide now whether the email will adapt, tolerate inversion, or ask to stay light only.</li>
+<!-- /wp:list-item -->
+</ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Slice and export the assets</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list">
+<!-- wp:list-item -->
+<li>Export images at 2x the display size (a 600px slot needs a 1200px file).</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Use JPG for photos, PNG for transparency and sharp text, and GIF for animation.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Compress everything, and aim to keep each image well under 200KB.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Make the first GIF frame carry the message, because classic Outlook may show only that frame.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Skip SVG. Support is poor.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Host every image on an absolute HTTPS URL.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Never send the whole email as one big image. It hurts accessibility and the images-off view, and may hurt deliverability.</li>
+<!-- /wp:list-item -->
+</ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Start with a solid HTML skeleton</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Email layout still means tables. Give each layout table <code>role="presentation"</code>, <code>cellpadding="0"</code>, <code>cellspacing="0"</code> and <code>border="0"</code>. Inline the important CSS, and keep the <code>&lt;style&gt;</code> block for media queries and client-specific fixes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en" xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:v="urn:schemas-microsoft-com:vml"
+      xmlns:o="urn:schemas-microsoft-com:office:office"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;meta name="x-apple-disable-message-reformatting"&gt;
+  &lt;title&gt;Subject line&lt;/title&gt;
+  &lt;style&gt;
+    body { margin:0; padding:0; -webkit-text-size-adjust:100%; }
+    img  { display:block; border:0; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body class="body"&gt;
+  &lt;!-- hidden preheader text, then the 600px container --&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Put hidden preheader text right after <code>&lt;body&gt;</code>, and keep the HTML under about 102KB or Gmail clips the message. Leave flexbox, grid, <code>position</code>, float-based layouts, JavaScript, forms and negative margins out entirely.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Make it mobile responsive</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Don't depend only on media queries</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Some setups ignore the <code>&lt;style&gt;</code> block completely, such as the Gmail app signed in with a non-Google account. Treat that as your baseline: the inline-only version should already work on a phone.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Fluid images</h3>
+<!-- /wp:heading -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>&lt;img src="https://webdevpuneet.com/hero.jpg" width="600" alt="Describe the image"
+     style="width:100%; max-width:600px; height:auto;"&gt;</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The <code>width</code> attribute keeps Outlook in line, and the inline CSS lets the image shrink everywhere else.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Hybrid columns that stack on their own</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The hybrid (or "spongy") method uses <code>inline-block</code> divs with a <code>max-width</code>, so columns sit side by side when there's room and wrap when there isn't. A "ghost table" inside conditional comments holds them in place in classic Outlook.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>&lt;td style="font-size:0; text-align:center;"&gt;
+  &lt;!--[if mso]&gt;&lt;table role="presentation" width="580"&gt;&lt;tr&gt;
+  &lt;td width="290" valign="top"&gt;&lt;![endif]--&gt;
+  &lt;div class="stack" style="display:inline-block; width:100%; max-width:290px;
+       vertical-align:top; font-size:16px; text-align:left;"&gt;Column 1&lt;/div&gt;
+  &lt;!--[if mso]&gt;&lt;/td&gt;&lt;td width="290" valign="top"&gt;&lt;![endif]--&gt;
+  &lt;div class="stack" style="display:inline-block; width:100%; max-width:290px;
+       vertical-align:top; font-size:16px; text-align:left;"&gt;Column 2&lt;/div&gt;
+  &lt;!--[if mso]&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;![endif]--&gt;
+&lt;/td&gt;</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Keep the column total a little under the container width (about 580px in a 600px layout) so the columns don't wrap on desktop in a narrow preview pane.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Add media queries as an enhancement</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Where media queries work, use them to make stacked columns full width, resize headings and tighten padding.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>@media only screen and (max-width:600px) {
+  .container { width:100% !important; }
+  .stack     { display:block !important; width:100% !important;
+               max-width:100% !important; }
+  .h1        { font-size:28px !important; line-height:34px !important; }
+  .px        { padding-left:20px !important; padding-right:20px !important; }
+  .hide-mob  { display:none !important; }
+}</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Mobile usability basics</h3>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list">
+<!-- wp:list-item -->
+<li>Body text of at least 14–16px.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Tap targets about 44px high.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>One column for the main message and call to action, both near the top.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Side padding, so text never touches the screen edge.</li>
+<!-- /wp:list-item -->
+</ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Typography, buttons and spacing</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Web fonts work only in some clients, Apple Mail among them. Always set a fallback such as Arial and check the layout with it. Set <code>line-height</code> in pixels, reset margins on paragraphs and headings, and control spacing with padding.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Buttons should be live HTML, not images, so they still show with images off:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>&lt;table role="presentation" cellpadding="0" cellspacing="0" border="0"&gt;
+  &lt;tr&gt;
+    &lt;td bgcolor="#1a7f4b" style="border-radius:6px; text-align:center;"&gt;
+      &lt;a href="https://webdevpuneet.com"
+         style="display:inline-block; padding:14px 32px; color:#ffffff;
+                font-family:Arial,sans-serif; font-size:16px;
+                text-decoration:none;"&gt;Shop now&lt;/a&gt;
+    &lt;/td&gt;
+  &lt;/tr&gt;
+&lt;/table&gt;</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Classic Outlook ignores <code>border-radius</code> and some link padding. If the button has to match exactly, use VML or <code>mso-padding-alt</code>.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Background images and gradients</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Always set a solid fallback color close to the image or gradient. Classic Outlook doesn't handle CSS background images or gradients the way other clients do, so a background image needs VML:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>&lt;td background="https://webdevpuneet.com/bg.jpg" bgcolor="#102030" valign="top"
+    style="background-image:url('https://webdevpuneet.com/bg.jpg');
+    background-size:cover; background-position:center;"&gt;
+  &lt;!--[if gte mso 9]&gt;
+  &lt;v:rect xmlns:v="urn:schemas-microsoft-com:vml" fill="true" stroke="false"
+          style="width:600px;height:300px;"&gt;
+  &lt;v:fill type="frame" src="https://webdevpuneet.com/bg.jpg" color="#102030"/&gt;
+  &lt;v:textbox inset="0,0,0,0"&gt;&lt;![endif]--&gt;
+  &lt;div&gt;Content on top of the background&lt;/div&gt;
+  &lt;!--[if gte mso 9]&gt;&lt;/v:textbox&gt;&lt;/v:rect&gt;&lt;![endif]--&gt;
+&lt;/td&gt;</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>A gradient with a fallback is simpler:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>style="background-color:#102030;
+       background-image:linear-gradient(135deg,#102030,#1a7f4b);"</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Watch the phone view too. A background that fits at 600px gets cropped at 360px, and text can end up on a busy or light part of the picture. Keep the text area calm, or swap in a mobile crop with a media query.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Why dark mode breaks designs</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Email clients handle dark mode in roughly three ways. The behaviour changes between app versions, so treat this as a map rather than a specification.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list">
+<!-- wp:list-item -->
+<li><strong>No change:</strong> the email looks as designed (many desktop clients, and Apple Mail for many styled emails).</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Partial inversion:</strong> light backgrounds turn dark and dark text turns light (common in Outlook apps and Gmail on Android).</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Full inversion:</strong> light <strong>and</strong> dark areas are flipped, so white text can turn dark. The Gmail app on iOS is the well-known case.</li>
+<!-- /wp:list-item -->
+</ul>
+<!-- /wp:list -->
+
+<!-- wp:paragraph -->
+<p>The root of most dark mode bugs is a mismatch: clients usually change background colors, text colors and borders, but usually leave images and background images alone. That's how you get a dark logo vanishing into a dark background, a glowing white box around an image, brand colors losing contrast, and white text on a photo turning black.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>You have some control, but not everywhere. Apple Mail and iOS Mail support <code>color-scheme</code> and <code>prefers-color-scheme</code>. Outlook.com and the Outlook apps allow partial control through <code>[data-ogsc]</code> (text) and <code>[data-ogsb]</code> (background) selectors. The Gmail apps give you no <code>prefers-color-scheme</code> control and ignore the light-only tags.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">The big one: text over an image or gradient</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>You code white live text over a dark photo. It looks great in light mode. In the Gmail app on iOS in dark mode, the photo stays the same but the text is inverted to black or near-black, and the headline and offer become unreadable. The reverse happens too: dark text over a light image turns light and fades away. There are four ways out.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Solution A: flatten the text into the image</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Export the headline and the photo or gradient as a single PNG or JPG. Images generally aren't inverted, so it looks the same in light and dark. This is the most reliable option. Write full alt text, style it (color and size) for the images-off view, and keep the call to action as a live button below. The trade-offs: the text can't be selected or personalised, it can get tiny on phones and it adds weight. A separate mobile crop with larger text helps.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Solution B: transparent PNG text over a background</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Keep the lettering in a transparent PNG and put it over a background image or <code>linear-gradient</code>, which Gmail is less likely to alter than a plain color. Over a solid CSS color the client may invert the background while the PNG stays put, and the text can vanish. Add a subtle outline or glow to dark lettering and logos, and always add alt text.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Solution C: keep live text with the Gmail blend mode fix</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Gmail adds a <code>&lt;u&gt;</code> element before the body, so the selector <code>u + .body</code> targets Gmail only. Two blend layers then bring white text back:</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>&lt;style&gt;
+  u + .body .gmail-screen { background:#000; mix-blend-mode:screen; }
+  u + .body .gmail-diff   { background:#000; mix-blend-mode:difference; }
+&lt;/style&gt;
+
+&lt;div class="gmail-screen"&gt;
+  &lt;div class="gmail-diff"&gt;
+    &lt;h1 style="margin:0; color:#ffffff;"&gt;White headline stays white&lt;/h1&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>It's meant for white text only, needs the <code>&lt;body class="body"&gt;</code> from the skeleton above, needs <code>&lt;style&gt;</code> support (so not the Gmail app with a non-Google account), and has to be tested over your actual background.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Solution D: lock a background color with a gradient</h3>
+<!-- /wp:heading -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>style="background-color:#ffffff;
+       background-image:linear-gradient(#ffffff,#ffffff);"</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Gmail tends to leave gradients alone, so the background stays. But the text on it may still be inverted, leaving white text on your locked white background. Always test the two together.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Which one should you use?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list">
+<!-- wp:list-item -->
+<li><strong>Hero with a big designed headline:</strong> A, a single image.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Flexible background with fixed lettering:</strong> B, PNG text.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Personalised or editable white text:</strong> C, the blend mode fix.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Flat brand color block:</strong> D, tested with its text.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li><strong>Body copy:</strong> plain live text on a solid color, designed to survive inversion.</li>
+<!-- /wp:list-item -->
+</ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Other dark mode techniques</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Declare support and write your own dark styles</h3>
+<!-- /wp:heading -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>&lt;meta name="color-scheme" content="light dark"&gt;
+&lt;meta name="supported-color-schemes" content="light dark"&gt;
+
+&lt;style&gt;
+  :root { color-scheme:light dark; supported-color-schemes:light dark; }
+
+  @media (prefers-color-scheme: dark) {
+    .bg   { background-color:#121212 !important; }
+    .text { color:#f2f2f2 !important; }
+  }
+  [data-ogsc] .text { color:#f2f2f2 !important; }
+  [data-ogsb] .bg   { background-color:#121212 !important; }
+&lt;/style&gt;</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Swap logos in dark mode</h3>
+<!-- /wp:heading -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>&lt;img class="logo-light" src="https://webdevpuneet.com/logo-dark-ink.png" alt="Brand"&gt;
+&lt;!--[if !mso]&gt;&lt;!--&gt;
+&lt;img class="logo-dark" src="https://webdevpuneet.com/logo-white.png" alt="Brand"
+     style="display:none;"&gt;
+&lt;!--&lt;![endif]--&gt;
+
+&lt;style&gt;
+  @media (prefers-color-scheme: dark) {
+    .logo-light { display:none !important; }
+    .logo-dark  { display:block !important; }
+  }
+&lt;/style&gt;</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>The swap doesn't work in Gmail, so your default logo still needs an outline or glow that reads on dark. In the design itself, prefer off-white and near-black over pure white and black, keep contrast strong and avoid baked-in white boxes.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Light-mode-only emails</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Some designs rely on exact colors, text over imagery or light-background artwork that falls apart when inverted. For those, ask clients to leave the email light. Do it per email rather than by default, since some readers prefer dark mode.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:code -->
+<pre class="wp-block-code"><code>&lt;meta name="color-scheme" content="light only"&gt;
+&lt;meta name="supported-color-schemes" content="light only"&gt;
+
+&lt;style&gt;
+  :root { color-scheme:light only; supported-color-schemes:light only; }
+&lt;/style&gt;</code></pre>
+<!-- /wp:code -->
+
+<!-- wp:paragraph -->
+<p>Make that <code>:root</code> rule the first one in your main <code>&lt;style&gt;</code> block. Your editor may warn that <code>supported-color-schemes</code> is an unknown property, which is expected. These tags are mainly respected by Apple Mail on Mac and iOS. Gmail apps and Outlook generally ignore them, so for Gmail on iOS you still need flattened images or the blend mode fix.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Accessibility</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list">
+<!-- wp:list-item -->
+<li>Write meaningful alt text, and use <code>alt=""</code> for decorative images.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Put <code>role="presentation"</code> on layout tables.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Use real heading and paragraph tags, with margins reset.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Keep good contrast in both light and dark.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Use descriptive link text instead of "click here".</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Left-align long paragraphs.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Never put essential information only in images. If you flatten a headline, repeat the offer in the alt text and the body copy.</li>
+<!-- /wp:list-item -->
+</ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Testing and QA</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>A browser preview is not an email test.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:list -->
+<ul class="wp-block-list">
+<!-- wp:list-item -->
+<li>Send real tests to Gmail (web, iOS and Android), iOS Mail and Outlook. Litmus or Email on Acid give wider coverage.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Check each one in light <strong>and</strong> dark mode.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Check with images off, with the <code>&lt;style&gt;</code> block removed and with the fallback font.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Check widths of about 320–430px.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Test every link, the tracking parameters and the unsubscribe link.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Check the HTML size (under 102KB) and image weight.</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>Test again after pasting into your email platform, because editors can rewrite code.</li>
+<!-- /wp:list-item -->
+</ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Pre-send checklist</h2>
+<!-- /wp:heading -->
+
+<!-- wp:list -->
+<ul class="wp-block-list">
+<!-- wp:list-item -->
+<li>☐ Stacks correctly on a phone, with and without media queries</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>☐ Readable in Gmail iOS dark mode</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>☐ Logos and icons visible on light and dark</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>☐ No unreadable text over images or gradients</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>☐ Background fallback colors set</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>☐ Outlook layout checked (ghost tables, VML)</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>☐ Alt text added</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>☐ Buttons are live and tappable</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>☐ Subject line and preheader set</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>☐ HTML under 102KB</li>
+<!-- /wp:list-item -->
+<!-- wp:list-item -->
+<li>☐ Links and unsubscribe work</li>
+<!-- /wp:list-item -->
+</ul>
+<!-- /wp:list -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Frequently asked questions</h2>
+<!-- /wp:heading -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Why does my email text turn black in Gmail dark mode on iPhone?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>The Gmail app on iOS can invert both light and dark areas, including your white text, while leaving background images unchanged. Flatten the headline into the image, or use the blend mode fix for live white text.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Can I force an email to stay in light mode?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Only partly. The <code>light only</code> tags are mainly respected by Apple Mail. Gmail apps and Outlook generally ignore them.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading {"level":3} -->
+<h3 class="wp-block-heading">Do HTML emails still need tables?</h3>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Yes, for reliable layout across clients, especially classic Outlook. Use tables for structure, mark them <code>role="presentation"</code>, and use real headings and paragraphs inside them.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:heading -->
+<h2 class="wp-block-heading">Final thought</h2>
+<!-- /wp:heading -->
+
+<!-- wp:paragraph -->
+<p>Design for the worst-case client, then enhance for the better ones. Build mobile-first with fluid and hybrid layouts, treat dark mode as a design requirement rather than an afterthought, and when text over a background must look exact, weigh an image against what it costs in accessibility. Then test it in a real inbox.</p>
+<!-- /wp:paragraph -->
+
+<!-- wp:paragraph -->
+<p>Want a head start? Browse the free <a href="https://webdevpuneet.com/email-templates/">HTML email templates</a> on webdevpuneet, including <a href="https://webdevpuneet.com/email-templates/welcome/">welcome</a>, <a href="https://webdevpuneet.com/email-templates/order-confirmation/">order confirmation</a> and <a href="https://webdevpuneet.com/email-templates/abandoned-cart/">abandoned cart</a> emails, and run your own version through the checklist above.</p>
+<!-- /wp:paragraph -->
