@@ -1,5 +1,6 @@
-.rail { width: 332px; flex-shrink: 0; align-self: stretch; padding: 0 16px; }
+.rail { width: 308px; flex-shrink: 0; align-self: stretch; padding: 0 4px; }
 .sticky { position: sticky; top: calc(var(--sticky-top) + 16px); width: 300px; padding-top: 16px; text-align: center; }
 :global(html.ad-free) .rail { display: none; }
+.rail.empty { display: none; }   /* no ad: the page column takes the space */
 /* keep in step with RAIL_MIN_WIDTH */
 @media (max-width: 1199px) { .rail { display: none; } }

@@ -3,7 +3,6 @@ import HomeToolSearch from '@/components/HomeToolSearch';
 import ProfileHeroCard from '@/components/ProfileHeroCard';
 import HomeSnippetsCarousel from '@/components/HomeSnippetsCarousel';
 import NotFoundBlogStrip from '@/components/NotFoundBlogStrip';
-import HomeFeaturedTools from '@/components/HomeFeaturedTools';
 import { getLatestSnippets } from '@/lib/snippet-related';
 import InViewImg from '@/components/InViewImg';
 import AdSlot from '@/components/AdSlot';
@@ -13,23 +12,7 @@ import { SECTION_TEMPLATES } from '@/components/SectionTemplates/templates/index
 import { WEBSITE_TEMPLATES } from '@/components/SectionTemplates/templates/starters.js';
 import { LIVE_TOOLS, CATEGORY_META } from '@/lib/tools-registry';
 import { SNIPPET_COUNT } from '@/lib/snippet-count';
-import { VISIBLE_SNIPPET_INDEX } from '@/lib/snippet-index';
-import { CATEGORIES as SNIPPET_CATEGORIES } from '@/components/UiSnippetsTool/categories';
-import { PATREON_GAME_IDS } from '@/lib/patreon-settings';
 
-// "Random UI Snippets" strip: five cards, always 2 games + 3 snippets from the other categories, mixed in a
-// random order. The pools are picked when the page is built; the strip re-picks and reshuffles in the visitor's browser,
-// so every visit (and every Shuffle click) shows a different six. Each card is tagged with its category.
-const catLabel = id => SNIPPET_CATEGORIES.find(c => c.id === id)?.label || id;
-const RANDOM_GAMES = VISIBLE_SNIPPET_INDEX
-  .filter(sn => sn.category === 'games' && PATREON_GAME_IDS.includes(sn.id))
-  .sort(() => Math.random() - 0.5)
-  .map(sn => ({ id: sn.id, title: sn.title, cat: catLabel(sn.category), game: true }));
-const RANDOM_SNIPPETS = VISIBLE_SNIPPET_INDEX
-  .filter(sn => sn.category !== 'games')
-  .sort(() => Math.random() - 0.5)
-  .slice(0, 40)
-  .map(sn => ({ id: sn.id, title: sn.title, cat: catLabel(sn.category) }));
 import styles from './page.module.css';
 
 /* ── Home page ──
@@ -262,16 +245,10 @@ export default async function Home() {
             </div>
             <div className={styles.snippetSearch}><HomeOmniSearch snippetsOnly /></div>
           </div>
-          {/* Latest and Random are one panel: same card, a thin divider between the two rows */}
+          {/* Latest snippets panel */}
           <div className={styles.snipPanel}>
-            <div className={styles.latestStrip}><HomeSnippetsCarousel items={RANDOM_SNIPPETS} games={RANDOM_GAMES} total={RANDOM_SNIPPETS.length} title="Random UI Snippets" shuffle flush /></div>
             <div className={styles.latestStrip}><HomeSnippetsCarousel items={latestSnippets.items} total={latestSnippets.total} flush /></div>
           </div>
-        </section>
-
-        {/* Featured Tools (2026-12-05): the 6 newest / most recently updated live tools by lastmod, same card look as the blog strip */}
-        <section aria-labelledby="h2-featured-tools">
-          <HomeFeaturedTools count={6} panelClass={styles.snipPanel} />
         </section>
 
         {/* Latest 4 blog posts (2026-11-14). Loaded in the visitor's browser from the WordPress blog, so the posts are always the newest

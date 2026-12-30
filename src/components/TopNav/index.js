@@ -30,7 +30,7 @@ const SNIPPET_LINKS = [
 ];
 const TEMPLATE_LINKS = [
   { href: '/website-builder/', label: 'Website Builder' },
-  { href: '/website-section-templates/', label: 'Website Sections' },
+  { href: '/website-section-templates/', label: 'Website Components' },
   { href: '/email-templates/', label: 'Email Templates' },
   { href: '/social-post-templates/', label: 'Social Post Templates' },
 ];
@@ -92,7 +92,7 @@ const LinkList = ({ links, pathname }) => (
   </ul>
 );
 
-export default function TopNav() {
+export default function TopNav({ tags = [] }) {
   const pathname = usePathname() || '/';
   const [open, setOpen] = useState(null);   // the dropdown opened by click
   const [drawer, setDrawer] = useState(false); // phones
@@ -148,7 +148,7 @@ export default function TopNav() {
     window.dispatchEvent(new Event('fav-tools-changed'));
   };
   const isPlayground = /-playground$/.test(slug) || slug === 'learn-to-code';
-  const isTemplates = slug === 'website-builder' || slug === 'email-templates' || slug === 'social-post-templates';
+  const isTemplates = slug === 'website-builder' || slug === 'website-section-templates' || slug === 'email-templates' || slug === 'social-post-templates';
   const menu = { open, setOpen };
 
   return (
@@ -156,17 +156,23 @@ export default function TopNav() {
       <div className={s.inner}>
         <a href="/" className={s.brand}>
           <img src="/icons/brand-logo.png" alt="" width={24} height={24} />
-          <span>webdevpuneet.com</span>
+          <span>webdevpuneet</span>
         </a>
 
         <nav className={`${s.nav} ${drawer ? s.navShown : ''}`} aria-label="Main">
           <ul className={s.menu}>
             <Menu id="snippets" label="UI Snippets" href="/ui-snippets/" active={slug === 'ui-snippets'} wide {...menu}>
+              <div className={s.resHead}>Categories</div>
               <LinkList links={SNIPPET_LINKS} pathname={pathname} />
+              {tags.length > 0 && (
+                <>
+                  <div className={s.resHead}>Tags</div>
+                  <ul className={s.chips}>
+                    {tags.map(t => <li key={t.id}><a href={`/ui-snippets/tag/${t.id}/`} className={pathname === `/ui-snippets/tag/${t.id}/` ? s.current : ''}>{t.label}</a></li>)}
+                  </ul>
+                </>
+              )}
             </Menu>
-            <li className={s.item}>
-              <span className={`${s.pill} ${slug === 'website-section-templates' ? s.active : ''}`}><a href="/website-section-templates/" className={s.pillLink}>Components</a></span>
-            </li>
             <Menu id="templates" label="Templates" href="/website-builder/" active={isTemplates} {...menu}>
               <LinkList links={TEMPLATE_LINKS} pathname={pathname} />
             </Menu>
@@ -205,9 +211,6 @@ export default function TopNav() {
             <span className={s.phoneTheme}><ThemeToggle /></span>
           </div>
         </nav>
-
-        <Search />
-
         <ul className={s.actions}>
           <Menu id="mine" label="My stuff" count={myTotal} {...menu}>
             <ul className={s.list}>
@@ -215,9 +218,12 @@ export default function TopNav() {
             </ul>
           </Menu>
         </ul>
+
+        <Search />
+
         <Socials className={`${s.socials} ${s.barSocials}`} supporter={supporter} onSupport={() => setUnlockOpen(true)} />
         <span className={s.theme}><ThemeToggle /></span>
-        <a href="/puneet/" className={s.hire} title="Contact Puneet Sharma - UI Engineer (10 yrs exp)">Contact</a>
+        <a href="https://www.upwork.com/freelancers/~017de423dd2d0e2767" target="_blank" rel="noopener noreferrer" className={s.hire} title="Hire Puneet Sharma on Upwork - UI Engineer (10 yrs exp)"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.561 13.158c-1.102 0-2.135-.467-3.074-1.227l.228-1.076.008-.042c.207-1.143.849-3.06 2.839-3.06 1.492 0 2.703 1.212 2.703 2.703-.001 1.489-1.212 2.702-2.704 2.702zm0-8.14c-2.539 0-4.51 1.649-5.31 4.366-1.22-1.834-2.148-4.036-2.687-5.892H7.828v7.112c-.002 1.406-1.141 2.546-2.547 2.548-1.405-.002-2.543-1.143-2.545-2.548V3.492H0v7.112c0 2.914 2.37 5.303 5.281 5.303 2.913 0 5.283-2.389 5.283-5.303v-1.19c.529 1.107 1.182 2.229 1.974 3.221l-1.673 7.873h2.797l1.213-5.71c1.063.679 2.285 1.109 3.686 1.109 3 0 5.439-2.452 5.439-5.45 0-3-2.439-5.439-5.439-5.439z" /></svg><span>Hire<span className={s.hireMore}> on Upwork</span></span></a>
         <button type="button" className={s.burger} onClick={() => setDrawer(v => !v)} aria-expanded={drawer} aria-label="Menu">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7" /><line x1="4" y1="12" x2="20" y2="12" /><line x1="4" y1="17" x2="20" y2="17" /></svg>
         </button>

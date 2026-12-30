@@ -14,6 +14,11 @@ import AhrefsAnalytics from '@/components/AhrefsAnalytics';
 import { CLARITY_ENABLED, STATCOUNTER_ENABLED, AHREFS_ANALYTICS_ENABLED } from '@/lib/tracking-config';
 import { PASSCODE_SHA256 } from '@/lib/premium';
 import SupportPrompt from '@/components/SupportPrompt';
+import { publishedTags } from '@/lib/snippet-tags';
+import { VISIBLE_SNIPPET_INDEX } from '@/lib/snippet-index';
+
+// Worked out here (server) so the large tag map never ships to the browser with the top bar
+const NAV_TAGS = publishedTags(VISIBLE_SNIPPET_INDEX).map(({ id, label }) => ({ id, label }));
 
 export const metadata = {
   title: {
@@ -95,7 +100,7 @@ export default function RootLayout({ children }) {
         <RouteLoader />
         <SupportPrompt />
         <div className={styles.appLayout}>
-          <TopNav />
+          <TopNav tags={NAV_TAGS} />
           <div className={styles.appRow}>
             <div className={styles.mainWrap}>
               <main className={styles.main}>{children}</main>

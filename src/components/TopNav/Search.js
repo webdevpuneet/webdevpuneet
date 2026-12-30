@@ -130,7 +130,7 @@ export default function Search() {
         onFocus={() => setOpen(true)}
         onClick={() => setOpen(true)}
         onKeyDown={onKeyDown}
-        placeholder="Search UI snippets, components…"
+        placeholder="Search entire site"
         aria-label="Search UI snippets, templates and tools"
         aria-expanded={open}
       />
