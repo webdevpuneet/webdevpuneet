@@ -1,0 +1,378 @@
+BLOG POINTS: FROM DESIGN TO MOBILE-RESPONSIVE HTML EMAIL
+========================================================
+
+Working title ideas
+- From Design to Inbox: Building Mobile-Responsive Emails That Survive Dark Mode
+- Why Your Email Looks Perfect in Figma and Broken on an iPhone
+
+
+1. INTRODUCTION
+---------------
+- Email is not the web. Every email client renders HTML differently.
+- A design file shows one perfect state. The inbox has many: desktop, phone,
+  dark mode, images off, fallback fonts.
+- The goal is not pixel-perfect everywhere. The goal is readable, on-brand and
+  clickable everywhere.
+- Clients to plan for: Apple Mail, iOS Mail, Gmail (web, iOS, Android),
+  Outlook (classic Windows, new Outlook, web, mobile), Yahoo, Samsung Mail.
+
+
+2. REVIEW THE DESIGN BEFORE WRITING CODE
+----------------------------------------
+- Width: design at 600px (600-640px is the usual range).
+- Ask for a mobile design too, or agree the stacking order up front.
+- Mark every element as one of: live text, image, or background.
+- Flag risky items early:
+    * text over a photo or gradient
+    * overlapping elements
+    * custom fonts
+    * rounded corners, shadows, transparency
+    * multi-column layouts
+    * pure white or pure black areas, dark logos on transparent backgrounds
+- Note fonts, sizes, line heights, colors (hex), spacing and link URLs.
+- Decide the dark mode approach now: adapt, tolerate inversion, or light only.
+
+
+3. SLICING AND EXPORTING ASSETS
+-------------------------------
+- Export images at 2x the display size (600px slot = 1200px file).
+- JPG for photos, PNG for transparency and sharp text, GIF for animation.
+- Compress everything. Aim for each image well under 200KB where possible.
+- Classic Outlook may show only the first frame of a GIF, so make frame one
+  carry the message.
+- Do not rely on SVG; support is poor.
+- Use absolute HTTPS URLs for all images.
+- Do not send the whole email as one image: bad for accessibility, images-off
+  view and possibly deliverability.
+
+
+4. BASE HTML STRUCTURE
+----------------------
+- Use tables for layout, with role="presentation", cellpadding="0",
+  cellspacing="0" and border="0".
+- Inline the important CSS. Keep the <style> block for media queries and
+  client-specific fixes.
+- Set the language attribute and the viewport meta tag.
+- Skeleton:
+
+    <!DOCTYPE html>
+    <html lang="en" xmlns="http://www.w3.org/1999/xhtml"
+          xmlns:v="urn:schemas-microsoft-com:vml"
+          xmlns:o="urn:schemas-microsoft-com:office:office">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="x-apple-disable-message-reformatting">
+      <title>Subject line</title>
+      <style>
+        body { margin:0; padding:0; -webkit-text-size-adjust:100%; }
+        img  { display:block; border:0; }
+      </style>
+    </head>
+    <body class="body">
+      <!-- preheader, then 600px container -->
+    </body>
+    </html>
+
+- Add hidden preheader text right after <body>.
+- Keep the HTML under about 102KB or Gmail clips the message.
+- Avoid: flexbox, grid, position, float-based layouts, JavaScript, forms and
+  negative margins (Gmail drops them).
+
+
+5. MAKING IT MOBILE RESPONSIVE
+------------------------------
+5.1 Do not depend only on media queries
+- Some setups ignore <style> completely, for example the Gmail app signed in
+  with a non-Google account.
+- So the default, inline-only version should already work on a phone.
+
+5.2 Fluid images
+    <img src="hero.jpg" width="600" alt="Describe the image"
+         style="width:100%; max-width:600px; height:auto;">
+
+5.3 Hybrid (spongy) columns: stack without media queries
+- Use inline-block divs with max-width, plus a "ghost table" for Outlook.
+
+    <td style="font-size:0; text-align:center;">
+      <!--[if mso]><table role="presentation" width="580"><tr>
+      <td width="290" valign="top"><![endif]-->
+      <div style="display:inline-block; width:100%; max-width:290px;
+                  vertical-align:top; font-size:16px;">Column 1</div>
+      <!--[if mso]></td><td width="290" valign="top"><![endif]-->
+      <div style="display:inline-block; width:100%; max-width:290px;
+                  vertical-align:top; font-size:16px;">Column 2</div>
+      <!--[if mso]></td></tr></table><![endif]-->
+    </td>
+
+- Keep the column total a little under the container width (about 580px in a
+  600px layout) so it does not wrap on desktop in narrower preview panes.
+
+5.4 Media queries as an enhancement
+    @media only screen and (max-width:600px) {
+      .container { width:100% !important; }
+      .stack     { display:block !important; width:100% !important;
+                   max-width:100% !important; }
+      .h1        { font-size:28px !important; line-height:34px !important; }
+      .px        { padding-left:20px !important; padding-right:20px !important; }
+      .hide-mob  { display:none !important; }
+    }
+
+5.5 Mobile usability
+- Body text at least 14-16px.
+- Tap targets about 44px high.
+- One column for the main message and call to action.
+- Keep the key message and button near the top.
+- Leave side padding so text never touches the screen edge.
+
+
+6. TYPOGRAPHY, BUTTONS AND SPACING
+----------------------------------
+- Web fonts work only in some clients (Apple Mail and a few others). Always set
+  a fallback such as Arial and check the layout with it.
+- Set line-height in px on text.
+- Reset margins on <p> and headings, then control spacing with padding.
+- Use bulletproof (live HTML) buttons, not image buttons:
+
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+      <tr>
+        <td bgcolor="#1a7f4b" style="border-radius:6px; text-align:center;">
+          <a href="https://example.com"
+             style="display:inline-block; padding:14px 32px; color:#ffffff;
+                    font-family:Arial,sans-serif; font-size:16px;
+                    text-decoration:none;">Shop now</a>
+        </td>
+      </tr>
+    </table>
+
+- Classic Outlook ignores border-radius and some link padding. Use VML or
+  mso-padding-alt if the button must match.
+
+
+7. BACKGROUND IMAGES AND GRADIENTS
+----------------------------------
+- Always set a solid fallback color close to the image or gradient.
+- Classic Outlook does not support CSS background images or CSS gradients the
+  way other clients do. Background images need VML:
+
+    <td background="https://example.com/bg.jpg" bgcolor="#102030"
+        valign="top" style="background-image:url('https://example.com/bg.jpg');
+        background-size:cover; background-position:center;">
+      <!--[if gte mso 9]>
+      <v:rect xmlns:v="urn:schemas-microsoft-com:vml" fill="true" stroke="false"
+              style="width:600px;height:300px;">
+      <v:fill type="frame" src="https://example.com/bg.jpg" color="#102030"/>
+      <v:textbox inset="0,0,0,0"><![endif]-->
+      <div>Content on top of the background</div>
+      <!--[if gte mso 9]></v:textbox></v:rect><![endif]-->
+    </td>
+
+- Gradient with fallback:
+
+    style="background-color:#102030;
+           background-image:linear-gradient(135deg,#102030,#1a7f4b);"
+
+- Mobile problem: a background that fits at 600px gets cropped at 360px. Text
+  can land on a busy or light part of the picture. Keep the text area calm, or
+  swap in a mobile background with a media query.
+
+
+8. DARK MODE: WHY IT BREAKS DESIGNS
+-----------------------------------
+8.1 Three behaviours (approximate; they change between app versions)
+- No change: the email looks as designed (many desktop clients, and Apple Mail
+  for many styled emails).
+- Partial inversion: light backgrounds become dark and dark text becomes light
+  (common in Outlook apps and Gmail on Android).
+- Full inversion: light AND dark areas are flipped. White text can turn dark.
+  The Gmail app on iOS is the well-known case.
+
+8.2 What gets changed and what does not
+- Usually changed: background colors, text colors, borders.
+- Usually not changed: images and background images.
+- That mismatch is the root of most dark mode bugs.
+
+8.3 Common symptoms
+- Dark logo or icon on a transparent PNG disappears on a dark background.
+- White boxes glowing around images with a baked-in white background.
+- Button and brand colors shift and lose contrast.
+- White live text on a photo turns black and becomes unreadable.
+
+8.4 Client support for control
+- Apple Mail / iOS Mail: supports color-scheme and prefers-color-scheme.
+- Outlook.com and Outlook apps: partial control through [data-ogsc] (text) and
+  [data-ogsb] (background) selectors.
+- Gmail apps: no prefers-color-scheme control, and the light only tags are
+  ignored.
+
+
+9. THE BIG ONE: TEXT OVER IMAGE OR GRADIENT BACKGROUNDS
+-------------------------------------------------------
+9.1 The issue
+- You code white live text over a dark photo. It looks great in light mode.
+- In the Gmail app on iOS dark mode, the photo stays the same but the text color
+  is inverted to black or near-black.
+- Result: dark text on a dark image. Headline and offer are unreadable.
+- The reverse also happens: dark text over a light image turns light and fades
+  into the background.
+- Other risks with live text on backgrounds: Outlook needs VML, fixed VML
+  heights can clip text, and mobile cropping moves the text over the wrong part
+  of the image.
+
+9.2 Solution A: flatten text and background into one image (most reliable)
+- Export headline + gradient/photo as a single PNG or JPG.
+- Images are generally not inverted, so it looks the same in light and dark.
+- Add full alt text, and style the alt text (color, size) for images-off view.
+- Keep the call to action as a live HTML button below the image.
+- Downsides: text is not selectable or personalisable, can get tiny on phones,
+  adds weight. Consider a separate mobile crop with larger text.
+
+9.3 Solution B: text as a transparent PNG over a CSS or image background
+- Keeps the text color locked while the background stays flexible.
+- Test it: if the background is only a solid CSS color, the client may invert
+  the background while the PNG text stays the same, and the text can vanish.
+- Use a background image or linear-gradient behind it (Gmail is less likely to
+  alter these than a plain color).
+- Add a subtle outline or glow around dark text and logos in the PNG.
+- Always add alt text.
+
+9.4 Solution C: keep live text and use the Gmail blend mode fix (white text)
+- Gmail adds a <u> element before the body, so "u + .body" targets Gmail only.
+
+    <style>
+      u + .body .gmail-screen { background:#000; mix-blend-mode:screen; }
+      u + .body .gmail-diff   { background:#000; mix-blend-mode:difference; }
+    </style>
+
+    <div class="gmail-screen">
+      <div class="gmail-diff">
+        <h1 style="margin:0; color:#ffffff;">White headline stays white</h1>
+      </div>
+    </div>
+
+- Limits: intended for white text, needs <style> support (not the Gmail app with
+  non-Google accounts), and needs testing over your actual background.
+
+9.5 Solution D: lock a background color with a gradient
+    style="background-color:#ffffff;
+           background-image:linear-gradient(#ffffff,#ffffff);"
+- Gmail tends to leave gradients alone, so the background stays.
+- Warning: the text on it may still be inverted. Dark text can become white on
+  your locked white background. Test background and text together.
+
+9.6 Which one to choose
+- Hero with a big designed headline      -> A (single image)
+- Flexible background, fixed lettering   -> B (PNG text)
+- Personalised or editable white text    -> C (blend mode)
+- Flat brand color block                 -> D, tested with its text
+- Body copy                              -> plain live text on a solid color,
+                                            designed to survive inversion
+
+
+10. OTHER DARK MODE TECHNIQUES
+------------------------------
+- Declare support and write your own dark styles:
+
+    <meta name="color-scheme" content="light dark">
+    <meta name="supported-color-schemes" content="light dark">
+
+    :root { color-scheme:light dark; supported-color-schemes:light dark; }
+
+    @media (prefers-color-scheme: dark) {
+      .bg   { background-color:#121212 !important; }
+      .text { color:#f2f2f2 !important; }
+    }
+    [data-ogsc] .text { color:#f2f2f2 !important; }
+    [data-ogsb] .bg   { background-color:#121212 !important; }
+
+- Swap logos in dark mode:
+
+    <img class="logo-light" src="logo-dark-ink.png" alt="Brand">
+    <!--[if !mso]><!-->
+    <img class="logo-dark" src="logo-white.png" alt="Brand"
+         style="display:none;">
+    <!--<![endif]-->
+
+    @media (prefers-color-scheme: dark) {
+      .logo-light { display:none !important; }
+      .logo-dark  { display:block !important; }
+    }
+
+- The swap does not work in Gmail, so the default logo also needs an outline or
+  glow that reads on dark.
+- Design tips: prefer off-white and near-black over pure white and black, keep
+  strong contrast, and avoid baked-in white boxes.
+
+
+11. LIGHT-MODE-ONLY EMAILS
+--------------------------
+11.1 When to use it
+- The design relies on exact colors, text over imagery, or light-background art
+  that falls apart when inverted.
+- Use it per email, not as a default. Some readers prefer dark mode.
+
+11.2 Meta tags (in <head>)
+    <meta name="color-scheme" content="light only">
+    <meta name="supported-color-schemes" content="light only">
+
+11.3 Global CSS (first rule in the main <style> block)
+    :root { color-scheme:light only; supported-color-schemes:light only; }
+
+- Code editors may warn that "supported-color-schemes" is an unknown property.
+  That is expected.
+
+11.4 What it does and does not do
+- Mainly respected by Apple Mail on Mac and iOS.
+- Gmail apps and Outlook generally ignore it.
+- So it is not a complete fix. For Gmail on iOS you still need flattened images
+  or the blend mode trick from section 9.
+
+
+12. ACCESSIBILITY
+-----------------
+- Meaningful alt text; alt="" for decorative images.
+- role="presentation" on layout tables.
+- Real heading and paragraph tags, with margins reset.
+- Good contrast in both light and dark.
+- Descriptive link text instead of "click here".
+- Left-align long paragraphs.
+- Do not put essential information only in images.
+
+
+13. TESTING AND QA
+------------------
+- A browser preview is not an email test.
+- Send real tests to Gmail (web, iOS, Android), iOS Mail and Outlook.
+- Use Litmus or Email on Acid for wider coverage.
+- Check each in light mode AND dark mode.
+- Check with images off.
+- Check with the <style> block removed and with the fallback font.
+- Check at about 320-430px wide.
+- Test all links, tracking parameters and the unsubscribe link.
+- Check HTML size (under 102KB) and image weight.
+- Test again after pasting into your email platform, as editors can rewrite code.
+
+
+14. PRE-SEND CHECKLIST
+----------------------
+[ ] Stacks correctly on a phone, with and without media queries
+[ ] Readable in Gmail iOS dark mode
+[ ] Logos and icons visible on light and dark
+[ ] No unreadable text over images or gradients
+[ ] Background fallback colors set
+[ ] Outlook layout checked (ghost tables, VML)
+[ ] Alt text added
+[ ] Buttons are live and tappable
+[ ] Subject line and preheader set
+[ ] Under 102KB
+[ ] Links and unsubscribe work
+
+
+15. CONCLUSION
+--------------
+- Design for the worst-case client, then enhance for the better ones.
+- Build mobile-first with fluid and hybrid layouts.
+- Treat dark mode as a design requirement, not an afterthought.
+- Light only tags help in some clients but do not replace testing.
+- When text over a background must look exact, an image is often the safest
+  choice, balanced against accessibility.
