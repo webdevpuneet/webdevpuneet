@@ -8,12 +8,18 @@
 
   SEO DESCRIPTION (159 chars, target 150–160, max 160 — "Optimize SEO" panel → SEO DESCRIPTION)
   10 free mobile app screen snippets you can click, type into and swipe: onboarding, checkout, chat and more. Preview live and copy the HTML, CSS and JavaScript.
+
+  HOW TO PASTE
+  1. Click the first line after this comment, press Ctrl+Shift+End, then Ctrl+C.
+  2. In WordPress, click "Type / to choose a block" and press Ctrl+V.
+     If it pastes as plain text, open ⋮ → Code editor and paste there.
+  FEATURED IMAGE: blog17-featured.jpg (same folder)
 ================================================================
 -->
 
 
 <!-- wp:paragraph -->
-<p>Mocking up an app idea usually means one of two bad options: wire up a real native project just to test whether a flow feels right, or drop static boxes into Figma that can't actually be clicked, typed into, or swiped. Neither answers the question that actually matters, which is whether the interaction feels good — whether the double-tap registers cleanly, whether the checkout math updates instantly, whether the onboarding carousel tracks a swipe convincingly. Below are 10 free mobile app screens you can preview live and copy in seconds: onboarding, login, a lock screen, a social feed, a stories viewer, a chat thread, a music player, a fitness dashboard, a banking home screen, and a checkout — enough to walk a whole app concept from first launch to paid order.</p>
+<p>Mocking up an app idea usually means one of two bad options: wire up a real native project just to test whether a flow feels right, or drop static boxes into Figma that can't actually be clicked, typed into, or swiped. Neither answers the question that actually matters, which is whether the interaction feels good — whether the double-tap registers cleanly, whether the checkout math updates instantly, whether the onboarding carousel tracks a swipe convincingly. Below are 10 free mobile app screens you can preview live and copy in seconds: onboarding, login, a lock screen, a social feed, a stories viewer, a chat thread, a music player, a fitness dashboard, a banking home screen, and a checkout — enough to walk through a whole app concept from first launch to paid order.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
@@ -21,7 +27,7 @@
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
-<p>Every snippet below is a <strong>live, interactive preview</strong> — swipe the onboarding, drag the seek bar, watch the totals recalculate, right in the article. When you find one you like, hit <strong>View / Edit Code</strong> to grab the HTML/CSS/JS or export it to React, Vue, Angular or Tailwind.</p>
+<p>Every snippet below is a <strong>live, interactive preview</strong> — swipe the onboarding, drag the seek bar, watch the totals recalculate, right in the article. When you find one you like, grab the code from the preview's HTML, CSS and JS tabs, or hit <strong>Edit in Editor</strong> to tweak it and export it to React, Vue, Angular or Tailwind.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:heading -->
@@ -29,7 +35,7 @@
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>Three ideas run through every screen below, and they're worth naming because they're what separates a screen that looks like an app from one that behaves like a picture of an app:</p>
+<p>Three ideas run through every screen below, and they're worth naming because they're what separate a screen that behaves like an app from one that is only a picture of an app:</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:list -->
@@ -87,7 +93,7 @@
 <!-- /wp:html -->
 
 <!-- wp:paragraph -->
-<p><strong>How it works:</strong> submitting the form runs the email through a pragmatic regex and the password against a minimum length, and a failing field gets a red border plus a message that specifically distinguishes "Email is required" from "Enter a valid email address" — generic errors are worse than no error, because they don't tell anyone what to fix. The error clears the moment the field is edited again, so the form guides rather than nags. The reveal button is the standard accessible pattern: it flips the input's <code>type</code> between <code>password</code> and <code>text</code> and updates its own <code>aria-label</code> to match, rather than duplicating the field. On a valid submit, the button enters a disabled-looking loading state with a changed label before confirming — the exact seam where a real auth call belongs.</p>
+<p><strong>How it works:</strong> submitting the form runs the email through a pragmatic regex and checks the password against a minimum length, and a failing field gets a red border. The email field also shows a message that distinguishes "Email is required" from "Enter a valid email address" — a generic error doesn't tell anyone what to fix. The email error clears the moment you start editing, so the form guides rather than nags. The reveal button is the standard accessible pattern: it flips the input's <code>type</code> between <code>password</code> and <code>text</code> and updates its own <code>aria-label</code> to match, rather than duplicating the field. On a valid submit, the button enters a disabled-looking loading state with a changed label before confirming — the exact seam where a real auth call belongs.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
@@ -163,7 +169,7 @@
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
-<p><strong>Best for:</strong> the natural next screen after a feed, or as a lighter, punchier alternative to a full onboarding carousel for a single feature highlight. <strong>Tip:</strong> the CSS-timed approach means pacing is trivial to change per slide — just vary that one keyframe's duration.</p>
+<p><strong>Best for:</strong> the natural next screen after a feed, or as a lighter, punchier alternative to a full onboarding carousel for a single feature highlight. <strong>Tip:</strong> the CSS-timed approach makes pacing trivial to change — give each bar its own <code>animation-duration</code> to vary it per slide.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
@@ -183,7 +189,7 @@
 <!-- /wp:html -->
 
 <!-- wp:paragraph -->
-<p><strong>How it works:</strong> incoming and outgoing messages share one bubble class and flip alignment purely through their row's flex justification — the "tail" is faked entirely with border-radius, fully rounding three corners and cutting the fourth to a small radius, opposite corners for each direction, so there's no SVG or image involved anywhere. The composer is a real <code>&lt;form&gt;</code>, so pressing Enter submits, and the send button is disabled whenever the trimmed input is empty, re-enabling as you type. On submit, the message appends with a short pop-in animation, the thread scrolls to the bottom via <code>scrollTop = scrollHeight</code>, and a staggered three-dot typing indicator shows before a canned reply lands — the exact two cues real chat apps give while the other side is composing.</p>
+<p><strong>How it works:</strong> incoming and outgoing messages share one bubble class and flip alignment purely through their row's flex justification — the "tail" is faked entirely with border-radius, fully rounding three corners and cutting the fourth to a small radius (bottom-left for incoming, bottom-right for outgoing), so there's no SVG or image involved anywhere. The composer is a real <code>&lt;form&gt;</code>, so pressing Enter submits, and the send button is disabled whenever the trimmed input is empty, re-enabling as you type. On submit, the message appends with a short pop-in animation, the thread scrolls to the bottom via <code>scrollTop = scrollHeight</code>, and the header switches to "typing…" while a staggered three-dot indicator shows, before a canned reply lands — the two cues real chat apps give while the other side is composing.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
@@ -279,7 +285,7 @@
 <!-- /wp:html -->
 
 <!-- wp:paragraph -->
-<p><strong>How it works:</strong> every cart item stores its unit price on a <code>data-price</code> attribute, and a single <code>recalc()</code> function is the only place any total gets computed — it walks the items, multiplies price by quantity, applies the current discount rate, adds flat shipping, and writes the subtotal, discount line, grand total, and the sticky bar's total all from that one pass. Every interaction that could change the total, whether a stepper tap or a promo code, calls this same function, which is what keeps the summary and the sticky bar from ever showing two different numbers. The minus stepper deliberately won't drop a quantity below one — that's a guard forcing an explicit remove action instead of an ambiguous zero. The promo code uppercases the input before comparing it, so "save10" and "SAVE10" both work, and gives three distinct states: applied, invalid, and empty, each with its own message.</p>
+<p><strong>How it works:</strong> every cart item stores its unit price on a <code>data-price</code> attribute, and a single <code>recalc()</code> function is the only place any total gets computed — it walks the items, multiplies price by quantity, applies the current discount rate, adds flat shipping, and writes the subtotal, discount line, grand total, and the sticky bar's total all from that one pass. Every interaction that could change the total, whether a stepper tap or a promo code, calls this same function, which is what keeps the summary and the sticky bar from ever showing two different numbers. The minus stepper deliberately won't drop a quantity below one — a guard that stops an item silently sitting in the cart at zero (add an explicit Remove button if you need one). The promo code uppercases the input before comparing it, so "save10" and "SAVE10" both work, and gives three distinct states: applied, invalid, and empty, each with its own message.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
@@ -301,7 +307,7 @@
 <!-- wp:list {"ordered":true} -->
 <ol class="wp-block-list">
 <!-- wp:list-item -->
-<li>Open the snippet and hit <strong>View / Edit Code</strong> to see the HTML, CSS and JS in separate tabs.</li>
+<li>Open the snippet page to see the HTML, CSS and JS in separate tabs, or use the tabs on the preview above.</li>
 <!-- /wp:list-item -->
 <!-- wp:list-item -->
 <li>Paste the HTML into your template, the CSS into your stylesheet, and the JS before your closing <code>&lt;/body&gt;</code> tag — none of these ten need a CDN script or a build step.</li>
@@ -344,7 +350,7 @@
 <!-- /wp:heading -->
 
 <!-- wp:paragraph -->
-<p>These ten cover a full app arc: launch into <a href="https://webdevpuneet.com/ui-snippets/mobile-onboarding/">onboarding</a>, sign in, land on a <a href="https://webdevpuneet.com/ui-snippets/mobile-lock-screen/">lock screen</a> or straight into a <a href="https://webdevpuneet.com/ui-snippets/mobile-feed-screen/">feed</a>, open a <a href="https://webdevpuneet.com/ui-snippets/mobile-stories-viewer/">story</a> or a <a href="https://webdevpuneet.com/ui-snippets/mobile-chat-screen/">conversation</a>, play something, check your stats or your balance, and check out. Start with whichever screen matches the app you're actually building — the <a href="https://webdevpuneet.com/ui-snippets/mobile-login-screen/">login screen</a> and the <a href="https://webdevpuneet.com/ui-snippets/mobile-checkout-screen/">checkout</a> are the two almost every app eventually needs regardless of category.</p>
+<p>These ten cover a full app arc: launch into <a href="https://webdevpuneet.com/ui-snippets/mobile-onboarding/">onboarding</a>, sign in, come back through the <a href="https://webdevpuneet.com/ui-snippets/mobile-lock-screen/">lock screen</a>, scroll a <a href="https://webdevpuneet.com/ui-snippets/mobile-feed-screen/">feed</a>, open a <a href="https://webdevpuneet.com/ui-snippets/mobile-stories-viewer/">story</a> or a <a href="https://webdevpuneet.com/ui-snippets/mobile-chat-screen/">conversation</a>, play something, check your stats or your balance, and check out. Start with whichever screen matches the app you're actually building — the <a href="https://webdevpuneet.com/ui-snippets/mobile-login-screen/">login screen</a> and the <a href="https://webdevpuneet.com/ui-snippets/mobile-checkout-screen/">checkout</a> are the two that almost every app eventually needs, regardless of category.</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
