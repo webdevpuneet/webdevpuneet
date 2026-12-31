@@ -1,6 +1,28 @@
 .rail { width: 308px; flex-shrink: 0; align-self: stretch; padding: 0 4px; }
 .sticky { position: sticky; top: calc(var(--sticky-top) + 16px); width: 300px; padding-top: 16px; text-align: center; }
-:global(html.ad-free) .rail { display: none; }
-.rail.empty { display: none; }   /* no ad: the page column takes the space */
+.hidden { display: none; }
 /* keep in step with RAIL_MIN_WIDTH */
 @media (max-width: 1199px) { .rail { display: none; } }
+
+/* Upwork card (300x250) shown when there is no ad. Its own colours, so it reads in any theme. */
+.promo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 300px;
+  height: 250px;
+  padding: 20px 20px 18px;
+  border-radius: 14px;
+  background: linear-gradient(165deg, #0f2a1d 0%, #0b1612 55%, #08100d 100%);
+  border: 1px solid rgba(111, 218, 68, .28);
+  color: #eef7f0;
+  text-align: center;
+  text-decoration: none;
+}
+.badge { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 99px; background: rgba(111, 218, 68, .14); color: #a6ef84; font-size: 11.5px; font-weight: 600; }
+.badge i { width: 7px; height: 7px; border-radius: 50%; background: #6fda44; }
+.headline { margin-top: 14px; font-size: 22px; line-height: 1.2; font-weight: 800; }
+.text { margin-top: 8px; font-size: 13.5px; line-height: 1.5; color: #c3d5c9; }
+.button { display: block; width: 100%; margin-top: auto; padding: 11px 16px; border-radius: 10px; background: #14a800; color: #fff; font-size: 14.5px; font-weight: 700; }
+.promo:hover .button { background: #118f00; }
+.promo:focus-visible { outline: 3px solid #6fda44; outline-offset: 2px; }

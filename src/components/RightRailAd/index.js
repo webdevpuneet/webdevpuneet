@@ -6,19 +6,21 @@ import { ADS_ENABLED, SIDEBAR_AD_ENABLED, adsAllowedOnPath } from '@/lib/ads-con
 import { useAdFreeOnLoad } from '@/lib/use-ad-free';
 import { useIsNotFound, getNotFound } from '@/lib/not-found-state';
 import { isEmbedRoute } from '@/lib/is-embed-route';
+import UpworkPromo from './UpworkPromo';
 import s from './styles.module.css';
 
 /* — The site-wide right column ad (AdSense unit "right-sidebar-300x600", slot 1706097084), sticky while the page
    scrolls. Desktop only (RAIL_MIN_WIDTH and up, matching styles.module.css): narrower screens have no column and make
    no request. The <ins> is keyed by pathname so each page view gets its own ad. It sits BESIDE the page column, never
-   inside it, so AdSense's height rewrites on ancestors cannot collapse the full-height editors. — */
+   inside it, so AdSense's height rewrites on ancestors cannot collapse the full-height editors.
+   When there is no ad (unfilled, blocked, offline, a supporter, or the sidebar ad switched off) the column shows UpworkPromo. — */
 export const RAIL_MIN_WIDTH = 1200;
-const NO_AD_AFTER = 5000; // ms without a filled ad (blocked, offline, localhost) before the column is given back
+const NO_AD_AFTER = 5000; // ms without a filled ad (blocked, offline, localhost) before the Upwork card shows
 
 function RailIns({ onEmpty }) {
   const ref = useRef(null);
   useEffect(() => {
-    // AdSense marks the slot data-ad-status="filled" or "unfilled"; a late fill brings the column back
+    // AdSense marks the slot data-ad-status="filled" or "unfilled"; a late fill replaces the Upwork card
     const status = () => ref.current?.getAttribute('data-ad-status');
     const watch = new MutationObserver(() => { if (status()) onEmpty(status() !== 'filled'); });
     watch.observe(ref.current, { attributes: true, attributeFilter: ['data-ad-status'] });
@@ -57,12 +59,21 @@ export default function RightRailAd() {
     return () => mq.removeEventListener('change', sync);
   }, []);
 
-  if (!ADS_ENABLED || !SIDEBAR_AD_ENABLED || adFree || notFound || isEmbedRoute(pathname) || !adsAllowedOnPath(pathname)) return null;
+  if (notFound || isEmbedRoute(pathname)) return null;
+
+  const adsOn = ADS_ENABLED && SIDEBAR_AD_ENABLED && !adFree && adsAllowedOnPath(pathname); // supporters get the card, never AdSense
+  const promo = !adsOn || emptyPath === pathname;
 
   return (
-    <aside className={`${s.rail} ${emptyPath === pathname ? s.empty : ''}`} aria-label="Advertisement">
+    <aside className={s.rail} aria-label={promo ? 'Hire me' : 'Advertisement'}>
       <div className={s.sticky}>
-        {wide && <RailIns key={pathname} onEmpty={onEmpty} />}
+        {/* The slot stays mounted while the card shows, so a late ad can still fill it */}
+        {wide && adsOn && (
+          <div className={promo ? s.hidden : undefined}>
+            <RailIns key={pathname} onEmpty={onEmpty} />
+          </div>
+        )}
+        {wide && promo && <UpworkPromo />}
       </div>
     </aside>
   );
