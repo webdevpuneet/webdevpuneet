@@ -8,7 +8,8 @@ export default function UpworkPromo() {
     <a className={s.promo} href={UPWORK} target="_blank" rel="noopener noreferrer">
       <span className={s.badge}><i aria-hidden="true" /> Open to freelance work</span>
       <span className={s.headline}>Need it built for you?</span>
-      <span className={s.text}>I'm Puneet, the developer behind this site. Figma to HTML, React and WordPress.</span>
+      <span className={s.text}>I'm Puneet. Figma to HTML, React and WordPress.</span>
+      <img className={s.photo} src="/puneet/puneet.webp" alt="Puneet Sharma" width="135" height="196" loading="lazy" />
       <span className={s.button}>Hire me on Upwork <span aria-hidden="true">→</span></span>
     </a>
   );
