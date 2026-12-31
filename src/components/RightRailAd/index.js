@@ -7,20 +7,21 @@ import { useAdFreeOnLoad } from '@/lib/use-ad-free';
 import { useIsNotFound, getNotFound } from '@/lib/not-found-state';
 import { isEmbedRoute } from '@/lib/is-embed-route';
 import UpworkPromo from './UpworkPromo';
+import GamePromo, { GAME_PATH } from './GamePromo';
 import s from './styles.module.css';
 
 /* — The site-wide right column ad (AdSense unit "right-sidebar-300x600", slot 1706097084), sticky while the page
    scrolls. Desktop only (RAIL_MIN_WIDTH and up, matching styles.module.css): narrower screens have no column and make
    no request. The <ins> is keyed by pathname so each page view gets its own ad. It sits BESIDE the page column, never
    inside it, so AdSense's height rewrites on ancestors cannot collapse the full-height editors.
-   When there is no ad (unfilled, blocked, offline, a supporter, or the sidebar ad switched off) the column shows UpworkPromo. — */
+   When there is no ad (unfilled, blocked, offline, a supporter, or the sidebar ad switched off) the column shows GamePromo (UpworkPromo on the game's own page). — */
 export const RAIL_MIN_WIDTH = 1200;
-const NO_AD_AFTER = 5000; // ms without a filled ad (blocked, offline, localhost) before the Upwork card shows
+const NO_AD_AFTER = 5000; // ms without a filled ad (blocked, offline, localhost) before the house card shows
 
 function RailIns({ onEmpty }) {
   const ref = useRef(null);
   useEffect(() => {
-    // AdSense marks the slot data-ad-status="filled" or "unfilled"; a late fill replaces the Upwork card
+    // AdSense marks the slot data-ad-status="filled" or "unfilled"; a late fill replaces the house card
     const status = () => ref.current?.getAttribute('data-ad-status');
     const watch = new MutationObserver(() => { if (status()) onEmpty(status() !== 'filled'); });
     watch.observe(ref.current, { attributes: true, attributeFilter: ['data-ad-status'] });
@@ -63,9 +64,11 @@ export default function RightRailAd() {
 
   const adsOn = ADS_ENABLED && SIDEBAR_AD_ENABLED && !adFree && adsAllowedOnPath(pathname); // supporters get the card, never AdSense
   const promo = !adsOn || emptyPath === pathname;
+  const onGame = `${pathname}/`.startsWith(GAME_PATH);
+  const Promo = onGame ? UpworkPromo : GamePromo;
 
   return (
-    <aside className={s.rail} aria-label={promo ? 'Hire me' : 'Advertisement'}>
+    <aside className={s.rail} aria-label={promo ? (onGame ? 'Hire me' : 'Play Pocket Artillery') : 'Advertisement'}>
       <div className={s.sticky}>
         {/* The slot stays mounted while the card shows, so a late ad can still fill it */}
         {wide && adsOn && (
@@ -73,7 +76,7 @@ export default function RightRailAd() {
             <RailIns key={pathname} onEmpty={onEmpty} />
           </div>
         )}
-        {wide && promo && <UpworkPromo />}
+        {wide && promo && <Promo />}
       </div>
     </aside>
   );

@@ -29,3 +29,12 @@
 .button { position: relative; display: block; text-align: center; width: 100%; margin-top: auto; padding: 11px 16px; border-radius: 10px; background: #14a800; color: #fff; font-size: 14.5px; font-weight: 700; }
 .promo:hover .button { background: #118f00; }
 .promo:focus-visible { outline: 3px solid #6fda44; outline-offset: 2px; }
+
+/* Pocket Artillery card (300x300), shown in the same place. */
+.game { display: block; position: relative; overflow: hidden; width: 300px; height: 300px; border-radius: 14px; border: 1px solid rgba(160, 108, 40, .3); color: #1f2a3d; text-align: center; text-decoration: none; }
+.gameArt { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gameTitle { position: relative; display: block; padding-top: 18px; font-size: 25px; line-height: 1.2; font-weight: 800; }
+.gameText { position: relative; display: block; margin-top: 4px; font-size: 13.5px; color: #5a4a33; }
+.gameButton { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); white-space: nowrap; padding: 11px 34px; border-radius: 10px; background: #d63f28; color: #fff; font-size: 15px; font-weight: 700; box-shadow: 0 3px 0 #9c2a18; }
+.game:hover .gameButton { background: #c13520; }
+.game:focus-visible { outline: 3px solid #d63f28; outline-offset: 2px; }
