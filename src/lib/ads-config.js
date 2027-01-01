@@ -6,10 +6,10 @@
 export const ADS_ENABLED = true;
 export const SIDEBAR_AD_ENABLED = true;
 // SIDEBAR_AD_ENABLED now switches the site-wide right-rail ad (components/RightRailAd).
-// The leaderboard above the preview on individual UI snippet pages (slot 7360198340). Off 2026-11-03, back on 2026-11-04.
-export const SNIPPET_TOP_AD_ENABLED = false;
-// Every top leaderboard (PlaygroundTopAd, GalleryTopAd). Off 2026-12-29: the sticky right-rail ad replaced them.
-export const TOP_AD_ENABLED = false;
+// The leaderboard above the preview on individual UI snippet pages (slot 7360198340). Off 2026-11-03, back on 2026-11-04; off 2026-12-29, back on 2027-01-01.
+export const SNIPPET_TOP_AD_ENABLED = true;
+// Every top leaderboard (PlaygroundTopAd, GalleryTopAd). Off 2026-12-29, back on 2027-01-01.
+export const TOP_AD_ENABLED = true;
 
 // Ads run on every page, My Code included. My Code must keep its full-height editor:
 // AdSense *auto* ads once injected a "Discover more" block into the code column and
